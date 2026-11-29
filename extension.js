@@ -818,7 +818,7 @@ export default function () {
 							ffshudugai_info:"锁定技，手牌数与你相同的角色可以将一张牌当【桃】对你使用。你可以将一张牌当【杀】对手牌数与你不同的角色使用。",
 							ff_wangguanggai:"王广",
 							fflilungai:"离论",
-							fflilungai_info:"韵律技：出牌阶段限一次，你可以平：弃置一张可以使用的牌，使你使用的下一张牌无次数和距离限制。仄：弃置一张不可使用的牌，使你使用下一张牌时，获得一张可以使用的牌。转韵：手牌中可使用或不可使用的牌数为0。",
+							fflilungai_info:"转换技，出牌阶段，你可以①弃置一张可以使用的牌，使你使用的下一张牌无次数和距离限制；②弃置一张不可使用的牌，使你使用的下一张牌伤害+1。",
 							ffjianjigai:"见机",
 							ffjianjigai_info:"锁定技，你成为牌的目标结算后，你随机获得两张不因使用而进入中央区的牌并重铸至多两张牌，你选择其中一者视为【杀】。",
 							ff_xiexuangai:"谢玄",
@@ -974,7 +974,7 @@ export default function () {
 							ffhuoniu_info:"锁定技，你使用【火杀】无次数限制；你可以使用并移出弃牌堆中的火属性伤害牌；一名角色受到火属性伤害后，你摸一张牌。",
 							ff_zhaoshe:"赵奢",
 							ffxialu:"狭路",
-							ffxialu_info:"你/其他角色的出牌阶段结束时，若本阶段仅：一名其他角色/你成为过牌的目标(当前回合角色除外)，你可以摸一张牌并执行一个出牌阶段。",
+							ffxialu_info:"一名角色的出牌阶段结束时，若本阶段仅包含你在内的两名角色成为过牌的目标，你可以摸一张牌并执行一个出牌阶段。",
 							ffbingong:"秉公",
 							ffbingong_info:"出牌阶段限一次，你可以令一名其他角色交给你任意张牌。然后若其手牌数不小于你，其交给你的牌均视为【杀】。",																																																																																																																																		
 						},				
@@ -7581,17 +7581,17 @@ export default function () {
 								marktext: "☯",
 								intro: {
 									content: function (storage, player) {
-										var str = "韵律技，出牌阶段限一次，你可以";
+										var str = "转换技，出牌阶段，你可以";
 										if (!storage) {
 											return str + "弃置一张可以使用的牌，使你使用的下一张牌无次数和距离限制。";
 										} else {
-											return str + "弃置一张不可使用的牌，使你使用下一张牌时，获得一张可以使用的牌。";
+											return str + "弃置一张不可使用的牌，使你使用的下一张牌伤害+1。";
 										}
 									},
 								},
-								filter(event, player) {
+								/*filter(event, player) {
 									return player.countMark("fflilungai_change2") == 0
-								},
+								},*/
 								filterCard(card, player) {
 									if (!player.storage.fflilungai) {
 										return player.hasUseTarget(card, true, true);
@@ -7603,17 +7603,19 @@ export default function () {
 								lose: false,
 								discard: false,
 								async content(event, trigger, player) {
-									player.setMark("fflilungai_change2", 1)
+									player.changeZhuanhuanji("fflilungai")
+									//player.setMark("fflilungai_change2", 1)
 									player.discard(event.cards)
-									if (!player.storage.fflilungai) {
+									if (player.storage.fflilungai) {
 										player.addSkill("fflilungai_unlimit");
 									} else {
-										if(!player.hasSkill("fflilungai_use")){
+										player.addSkill("fflilungai_use")
+										/*if(!player.hasSkill("fflilungai_use")){
 											player.addSkill("fflilungai_use")
 											player.setMark("fflilungai_use",1)
 										}else{
 											player.addMark("fflilungai_use",1)
-										}
+										}*/
 									}
 								},
 								subSkill: {
@@ -7645,6 +7647,24 @@ export default function () {
 										sourceSkill: "fflilungai",
 									},
 									use: {
+										charlotte: true,
+										trigger: {
+											player: "useCard",
+										},
+										forced: true,
+										popup: false,
+										async content(event, trigger, player) {
+											trigger.baseDamage += 1
+											player.removeSkill("fflilungai_use");
+										},
+										mark: true,
+										intro: {
+											content: "使用的下一张牌伤害+1",
+										},
+										sub: true,
+										sourceSkill: "fflilungai",										
+									},
+									/*use: {
 										trigger: {
 											player: "useCardAfter"
 										},
@@ -7717,7 +7737,7 @@ export default function () {
 											}) == player.countCards("h")) { player.markAuto("fflilungai_change", 2) }
 											else { player.markAuto("fflilungai_change", 0) }
 										}
-									},
+									},*/
 									/*change2: {
 										trigger: {
 											player: ["loseAfter"],
@@ -12290,13 +12310,8 @@ export default function () {
 								group:["ffxialu_tar"],
 								audio: "ext:重塑系列削弱版/audio:2",
 								filter(event,player){
-									if(event.player == player){
-										var count = [...new Set(player.getStorage("ffxialu"))].filter(x => x !== player).length
-										return count == 1;
-									}else{
-										var count = [...new Set(player.getStorage("ffxialu"))].filter(x => x !== event.player).length
-										return count == 1 && player.getStorage("ffxialu").includes(player);										
-									}
+									var count = [...new Set(player.getStorage("ffxialu"))].length
+									return count == 2 && player.getStorage("ffxialu").includes(player)
 								},
 								async content(event, trigger, player) {
 									player.setStorage("ffxialu",null)
