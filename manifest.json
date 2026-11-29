@@ -1,6 +1,6 @@
 {
-  "version": "v1.1.1",
-  "update": "v1.1.1新增武将赵奢，王广【见机】重做",
+  "version": "v1.1.2",
+  "update": "v1.1.2新增武将赵奢，王广【见机】重做，蒋琬费祎重做",
   "files": {
     "audio/ffbaoshu1.mp3": "44f4bb29fb5f7ec610e138272226fd799b4a598d",
     "audio/ffbaoshu2.mp3": "986ca3b5e8a73626bac12b64b6585f5cec269e85",
@@ -89,8 +89,8 @@
     "audio/ffzhangqiugai2.mp3": "5b044a1600e5d8138708c033a4a70b80c3f8f520",
     "audio/ffzhenliegai1.mp3": "1f0070d00cfce073a16da0db90371481a8a59f46",
     "audio/ffzhenliegai2.mp3": "1b52f4db27d418e62a9f98eac3151d66e137ee8e",
-    "extension.js": "9be4d7ecf4796b8cb179e9cad99b78e24c1b0f53",
-    "genManifest.js": "c00c7dac0291c00e07530105a5c4460607eeb67d",
+    "extension.js": "d4c1c5b842c079394df5297b8e609e58c7f3e5cf",
+    "genManifest.js": "4b7d73494e482bbeff0f3185c1721ca483a94eb7",
     "info.json": "04cfb769a7406f43941172d8117317da32203171",
     "LICENSE": "8624bcdae55baeef00cd11d5dfcfa60f68710a02",
     "pic/ffbeimihugai.jpg": "9c6f02a60ebed68ef38288b009b97501fdfb487f",

@@ -15,7 +15,7 @@ export default function () {
 				//史诗
 				var pj_s = [
 					"ffwangcangai","ff_liuan_gai","ff_menghuogai","ff_zhuronggai","ff_zhangjinyungai","ff_luxungai","ffmihenggai","ffyangbiaogai","ff_sp_liubei_gai","ff_liuhuigai",
-					"ff_mengchangjun","ffsp_xuyougai","ff_yujigai","ff_jiananfeng_gai","ff_xiexuangai","ffsimayigai","ff_zhaoshe",
+					"ff_mengchangjun","ffsp_xuyougai","ff_yujigai","ff_jiananfeng_gai","ff_xiexuangai","ffsimayigai","ff_zhaoshe","ff_wangguanggai",
 				];
 				//精品
 				var pj_a = [
@@ -24,7 +24,7 @@ export default function () {
 				];
 				//平凡
 				var pj_b = [
-					"ff_caopigai","ff_caozhigai","ffgaotanglonggai","ff_xunyu_gai","ff_guohuaigai","ff_wangguanggai","ff_wangyigai","ff_xuncangai","ffmachaogai","ff_jiangwanfeiyigai",
+					"ff_caopigai","ff_caozhigai","ffgaotanglonggai","ff_xunyu_gai","ff_guohuaigai","ff_wangyigai","ff_xuncangai","ffmachaogai","ff_jiangwanfeiyigai",
 					"ff_pangtonggai","ff_zhouqungai","ff_zhugezhangai","ff_chenwudongxigai","fflvmenggai","ffsunlianggai","ff_lusu_gai","ff_lujigai","ff_sunhegai","ff_xuyanzhangmigai",
 					"ffjiaxugai","ffzhangjiaogai","ff_fazheng_gai","ff_simahui_gai","ff_yanwen_gai","ff_hanshaogai","ff_gai_liru","ff_taishicigai","ff_tiandan","w_zhengquangai",
 				];				
@@ -797,9 +797,9 @@ export default function () {
 							ffshuzhugai_info: "转换技，出牌阶段限零次，你可以选择一项：阳：1.摸牌至3(至少为1)；2.本回合你的技能可发动次数+1；阴：1.本回合你的技能可发动次数-1;2.弃牌至3(至少为1)。",
 							ff_jiangwanfeiyigai: "蒋琬费祎",
 							ffzuolonggai: "佐龙",
-							ffzuolonggai_info: "锁定技，每回合首张伤害牌被使用时，使用者以下每有一项为红色，你卜算1：1.势力；2.身份；3.体力牌当前勾玉；4.此伤害牌；5.装备区内的所有牌；6.判定区内的所有牌。",
+							ffzuolonggai_info: "每项限一次，一名角色的回合开始时，你可以令其势力/体力/手牌/装备之一调整为红色。",
 							ffchouyegai: "筹业",
-							ffchouyegai_info: "当你需要使用【无懈可击】时，你可以从牌堆一端展示牌，若花色与本轮此前不同，你视为使用之，否则此技能本轮失效且你获得本轮所有展示牌。",
+							ffchouyegai_info: "所有角色可以将所有红色手牌当【无懈可击】使用(蜀势力角色改为一张红色手牌)。",
 							ff_caopigai:"曹丕",
 							ffduosigai:"夺嗣",
 							ffduosigai_info:"你可以于以下时机拼点：1.中央区牌数变为3时；2.手牌数变为3时；3.体力值变为3时。若你赢，你视为使用一张【杀】。",
@@ -6955,7 +6955,7 @@ export default function () {
 									},
 								},
 							},
-							ffzuolonggai: {
+							/*ffzuolonggai: {
 								trigger: {
 									global: "useCard",
 								},
@@ -7029,8 +7029,75 @@ export default function () {
 										},
 									},
 								},
+							},*/
+							ffzuolonggai: {
+								trigger:{
+									global: "phaseBegin",
+								},
+								filter(event,player){
+									return player.getStorage("ffzuolonggai").length < 4
+								},
+								audio: "shoucheng",
+								async content(event, trigger, player) {
+									const choices = ["势力","体力","手牌","装备"];
+									if(player.getStorage("ffzuolonggai").includes(1)){
+										choices.remove("势力")
+									}
+									if(player.getStorage("ffzuolonggai").includes(2)){
+										choices.remove("体力")
+									}
+									if(player.getStorage("ffzuolonggai").includes(3)){
+										choices.remove("手牌")
+									}	
+									if(player.getStorage("ffzuolonggai").includes(4)){
+										choices.remove("装备")
+									}																												
+									var result = await player
+										.chooseControl()
+										.set("prompt",`令${trigger.player.getName()}的一项替换为红色`)
+										.set('controls', choices)
+										.forResult();
+									if (result.control == "势力") {
+										trigger.player.changeGroup("shu");
+										player.markAuto("ffzuolonggai",1)
+									}else if(result.control == "体力"){
+										if(trigger.player.hp > 1){
+											trigger.player.loseHp(trigger.player.hp - 1)
+										}
+										player.markAuto("ffzuolonggai",2)
+									}else if(result.control == "手牌"){
+										var cards = trigger.player.getCards("h",card => get.color(card) == "black");
+										var gets = [];
+										await trigger.player.discard(cards);
+										for (let i = 0; i < cards.length; i++) {
+											var card1 = get.cardPile(function(card){return get.color(card) == "red" && !gets.includes(card)});
+											if(card1){gets.push(card1)}else{
+												var card1 = get.discardPile(function(card){return get.color(card) == "red" && !gets.includes(card)})
+												gets.push(card1)
+											};
+										}
+										if(gets.length){trigger.player.gain(gets,"gain2","log");}
+										player.markAuto("ffzuolonggai",3)											
+									}else if(result.control == "装备"){
+										var cards = trigger.player.getCards("e",card => get.color(card) == "black");
+										var gets = [];
+										await trigger.player.discard(cards);
+										for (let i = 0; i < cards.length; i++) {
+											var card1 = get.cardPile(function(card){return get.color(card) == "red" && get.type(card) == "equip" && !gets.includes(card)});
+											if(card1){gets.push(card1)}else{
+												var card1 = get.discardPile(function(card){return get.color(card) == "red" && get.type(card) == "equip" && !gets.includes(card)})
+												gets.push(card1)
+											};
+										}
+										if(gets.length){trigger.player.gain(gets,"gain2","log");}
+										for (const card of gets) {
+											trigger.player.useCard(card,trigger.player)
+										}
+										player.markAuto("ffzuolonggai",4)										
+									}									
+								},
 							},
-							ffchouyegai: {
+							/*ffchouyegai: {
 								enable: "chooseToUse",
 								audio: "shengxi",
 								group: "ffchouyegai_mark",
@@ -7104,6 +7171,35 @@ export default function () {
 										},
 									},
 								},
+							},*/
+							ffchouyegai:{
+								global: "ffchouyegai_global",
+								audio: "shengxi",
+								subSkill:{
+									"global":{
+										forceaudio: true, 
+										enable: "chooseToUse",
+										audio: "shengxi",
+										hiddenCard(player, name) {
+											return name === "wuxie" && player.countCards("h",card => get.color(card) == "red") > 0
+										},
+										filter(event, player) {
+											return event.filterCard({ name: "wuxie", isCard: true }, player, event) && player.countCards("h",card => get.color(card) == "red") > 0
+										},
+										filterCard(card, player) {
+											return get.color(card) == "red"
+										},
+										selectCard() {
+											const player = get.player();
+											if (player.group == "shu") return 1
+											return -1
+										},
+										viewAs: {
+											name: "wuxie",
+											isCard: true,
+										},																		
+									}
+								}
 							},
 							ffduosigai: {
 								trigger: {
@@ -7760,7 +7856,8 @@ export default function () {
 									}								
 									if(!result.bool){
 										choices.remove("重铸获得的牌");
-									}else if(cards.length == 0){
+									}
+									if(cards.length == 0){
 										choices.remove("中央区获得的牌");
 									}
 									if(choices.length > 0){
@@ -12354,6 +12451,7 @@ export default function () {
 				{
 					type: "players", data: [
 						"ff_wangguanggai",
+						"ff_jiangwanfeiyigai",
 					]
 				},
 			];
