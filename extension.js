@@ -15,7 +15,7 @@ export default function () {
 				//史诗
 				var pj_s = [
 					"ffwangcangai","ff_liuan_gai","ff_menghuogai","ff_zhuronggai","ff_zhangjinyungai","ff_luxungai","ffmihenggai","ffyangbiaogai","ff_sp_liubei_gai","ff_liuhuigai",
-					"ff_mengchangjun","ffsp_xuyougai","ff_yujigai","ff_jiananfeng_gai","ff_xiexuangai","ffsimayigai",
+					"ff_mengchangjun","ffsp_xuyougai","ff_yujigai","ff_jiananfeng_gai","ff_xiexuangai","ffsimayigai","ff_zhaoshe",
 				];
 				//精品
 				var pj_a = [
@@ -564,7 +564,14 @@ export default function () {
 								hp: 4,
 								skills: ['ffshenshi', "ffhuoniu"],
 								img: "extension/重塑系列削弱版/pic/ff_tiandan.jpg",								
-							}																																																																																																																																
+							},
+							ff_zhaoshe:{
+								sex: 'male',
+								group: 'qun',
+								hp: 4,
+								skills: ['ffxialu', "ffbingong"],
+								img: "extension/重塑系列削弱版/pic/ff_zhaoshe.jpg",										
+							},																																																																																																																																
 						},																	
 						translate: {
 							csxl2: "重塑系列削弱版",
@@ -811,9 +818,9 @@ export default function () {
 							ffshudugai_info:"锁定技，手牌数与你相同的角色可以将一张牌当【桃】对你使用。你可以将一张牌当【杀】对手牌数与你不同的角色使用。",
 							ff_wangguanggai:"王广",
 							fflilungai:"离论",
-							fflilungai_info:"韵律技：出牌阶段限一次，你可以平：重铸一张可以使用的牌，使你使用的下一张牌无次数和距离限制。仄：重铸一张不可使用的牌，使你使用下一张牌时，获得一张可以使用的牌。转韵：手牌中可使用或不可使用的牌数变为0。",
+							fflilungai_info:"韵律技：出牌阶段限一次，你可以平：弃置一张可以使用的牌，使你使用的下一张牌无次数和距离限制。仄：弃置一张不可使用的牌，使你使用下一张牌时，获得一张可以使用的牌。转韵：手牌中可使用或不可使用的牌数为0。",
 							ffjianjigai:"见机",
-							ffjianjigai_info:"你成为牌的目标结算后，你可以连接你与使用者的各一张牌并发动一次【离论】。",
+							ffjianjigai_info:"锁定技，你成为牌的目标结算后，你随机获得两张不因使用而进入中央区的牌并重铸至多两张牌，你选择其中一者视为【杀】。",
 							ff_xiexuangai:"谢玄",
 							ffjiebinggai:"皆兵",
 							ffjiebinggai_backup:"皆兵",
@@ -964,7 +971,12 @@ export default function () {
 							ffshenshi:"神师",
 							ffshenshi_info:"锁定技，你失去所有起始手牌前，获得的非基本牌替换为随机基本牌；否则获得的基本牌替换为随机非基本牌。",
 							ffhuoniu:"火牛",
-							ffhuoniu_info:"锁定技，你使用【火杀】无次数限制；你可以使用并移出弃牌堆中的火属性伤害牌；一名角色受到火属性伤害后，你摸一张牌。",																																																																																																																																		
+							ffhuoniu_info:"锁定技，你使用【火杀】无次数限制；你可以使用并移出弃牌堆中的火属性伤害牌；一名角色受到火属性伤害后，你摸一张牌。",
+							ff_zhaoshe:"赵奢",
+							ffxialu:"狭路",
+							ffxialu_info:"你/其他角色的出牌阶段结束时，若本阶段仅：一名其他角色/你成为过牌的目标(当前回合角色除外)，你可以摸一张牌并执行一个出牌阶段。",
+							ffbingong:"秉公",
+							ffbingong_info:"出牌阶段限一次，你可以令一名其他角色交给你任意张牌。然后若其手牌数不小于你，其交给你的牌均视为【杀】。",																																																																																																																																		
 						},				
 						skill: {
 							//李儒
@@ -7466,7 +7478,7 @@ export default function () {
 							},
 							fflilungai: {
 								enable: "phaseUse",
-								group: ["fflilungai_change", "fflilungai_change2", "fflilungai_mark"],
+								group: ["fflilungai_change","fflilungai_change2", "fflilungai_mark"],
 								audio: "clanlilun",
 								zhuanhuanji: true,
 								mark: true,
@@ -7475,9 +7487,9 @@ export default function () {
 									content: function (storage, player) {
 										var str = "韵律技，出牌阶段限一次，你可以";
 										if (!storage) {
-											return str + "重铸一张可以使用的牌，使你使用的下一张牌无次数和距离限制。";
+											return str + "弃置一张可以使用的牌，使你使用的下一张牌无次数和距离限制。";
 										} else {
-											return str + "重铸一张不可使用的牌，使你使用下一张牌时，获得一张可以使用的牌。";
+											return str + "弃置一张不可使用的牌，使你使用下一张牌时，获得一张可以使用的牌。";
 										}
 									},
 								},
@@ -7491,12 +7503,12 @@ export default function () {
 										return !player.hasUseTarget(card, true, true);
 									}
 								},
-								selectCard: 1,
+								selectCard:1,
 								lose: false,
 								discard: false,
 								async content(event, trigger, player) {
 									player.setMark("fflilungai_change2", 1)
-									player.recast(event.cards)
+									player.discard(event.cards)
 									if (!player.storage.fflilungai) {
 										player.addSkill("fflilungai_unlimit");
 									} else {
@@ -7610,6 +7622,25 @@ export default function () {
 											else { player.markAuto("fflilungai_change", 0) }
 										}
 									},
+									/*change2: {
+										trigger: {
+											player: ["loseAfter"],
+											global: ["loseAsyncAfter", "equipAfter", "addToExpansionAfter", "gainAfter", "addJudgeAfter"],
+										},
+										forced: true,
+										filter(event, player) {
+											const bool1 = event.getg && event.getg(player)?.length;
+											const bool2 = event.getl && event.getl(player)?.hs?.length;
+											if (!bool1 && !bool2) {
+												return false
+											}
+											return player.countCards("h",card => get.color(card) == "red") == player.countCards("h",card => get.color(card) == "black")
+										},
+										async content(event, trigger, player) {
+											player.changeZhuanhuanji("fflilungai")
+											player.setMark("fflilungai_change2", 0)											
+										},										
+									},*/
 									mark: {
 										trigger: {
 											player: "phaseUseBegin",
@@ -7622,7 +7653,7 @@ export default function () {
 									},
 								},
 							},
-							ffjianjigai: {
+							/*ffjianjigai: {
 								trigger: {
 									global: "useCardAfter",
 								},
@@ -7669,6 +7700,90 @@ export default function () {
 										}
 									}
 								}
+							},*/
+							ffjianjigai: {
+								trigger: {
+									global: "useCardAfter",
+								},
+								filter(event,player){
+									return event.targets.includes(player)
+								},
+								audio: "clanjianji",
+								forced:true,
+								async content(event, trigger, player) {
+									let cards = game
+										.getGlobalHistory("cardMove", evt => {
+											if (evt.name.indexOf("lose") == 0) {
+												if (evt.position !== ui.discardPile) {
+													return false;
+												}
+												return true;
+											} else if (evt.name == "cardsDiscard") {
+												const evtx = evt.getParent();
+												const evt2 = evtx.relatedEvent || evtx.getParent();
+												return evt2 && evt2.name != "useCard";
+											}
+										})
+										.map(evt => {
+											return evt.cards.filterInD("d");
+										})
+										.flat()
+										.unique();
+									if(cards.length > 2){
+										var cards2 = cards.randomGets(2)
+										await player.gain(cards2);
+									}else if(cards.length > 0){
+										var cards2 = cards
+										await player.gain(cards2);
+									}
+									var result = await player.chooseCard()
+										.set("position", "h")
+										.set("selectCard", [1, 2])
+										.forResult();
+									if(result.bool){
+										var c1 = []
+										await player.recast(
+											result.cards,
+											null,
+											 async (player, cards) => {
+												let next = player.draw(cards.length);
+												next.log = false;
+												await next;
+												c1.push(...next.result);
+											}
+										)										
+									}
+									const choices = ['中央区获得的牌', '重铸获得的牌'];
+									if(cards.length > 0 && player.countCards("h") > 0){
+										const set1 = new Set(cards)
+										if(!player.getCards("h").some(item => set1.has(item))){choices.remove("中央区获得的牌");}	
+									}								
+									if(!result.bool){
+										choices.remove("重铸获得的牌");
+									}else if(cards.length == 0){
+										choices.remove("中央区获得的牌");
+									}
+									if(choices.length > 0){
+										var result2 = await player
+											.chooseControl()
+											.set("prompt", "使其中一者视为【杀】")
+											.set("controls", choices)
+											.set("forced",true)
+											.forResult();
+										if (result2.control == "中央区获得的牌") {									
+											player.addGaintag(cards2,"见机")
+										}else if(result2.control == "重铸获得的牌"){
+											player.addGaintag(c1,"见机")
+										}	
+									}																										
+								},
+								mod:{
+									cardname(card) {
+										if (card.hasGaintag("见机")) {
+											return "sha";
+										}
+									},
+								},																	
 							},
 							ffjiebinggai: {
 								enable: ["chooseToUse"],
@@ -12071,6 +12186,84 @@ export default function () {
 									}
 								},																
 							},
+							ffxialu:{
+								trigger:{
+									global: "phaseUseEnd",
+								},
+								group:["ffxialu_tar"],
+								audio: "ext:重塑系列削弱版/audio:2",
+								filter(event,player){
+									if(event.player == player){
+										var count = [...new Set(player.getStorage("ffxialu"))].filter(x => x !== player).length
+										return count == 1;
+									}else{
+										var count = [...new Set(player.getStorage("ffxialu"))].filter(x => x !== event.player).length
+										return count == 1 && player.getStorage("ffxialu").includes(player);										
+									}
+								},
+								async content(event, trigger, player) {
+									player.setStorage("ffxialu",null)
+									await player.draw(1)
+									await player["phaseUse"]()
+								},
+								"_priority":1,
+								subSkill:{
+									"tar":{
+										trigger:{
+											global: ["useCardToPlayered","phaseUseEnd"],
+										},
+										forced:true,
+										popup:false,
+										async content(event, trigger, player) {
+											if(trigger.name == "useCardToPlayered"){
+												for(const target of trigger.targets){
+													player.markAuto("ffxialu",target)
+												}
+											}else{
+												player.setStorage("ffxialu",null)
+											}
+										},										
+									},
+								},
+							},
+							ffbingong:{
+								enable: "phaseUse",
+								usable:1,
+								filterTarget(card, player, target) {
+									return target != player && target.countCards("he") > 0
+								},
+								selectTarget: 1,
+								audio: "ext:重塑系列削弱版/audio:2",
+								async content(event, trigger, player) {
+									console.log(event.targets[0]);
+									var result = await event.targets[0].chooseCard()
+										.set("position", "he")
+										.set("selectCard", [1, Infinity])
+										.set("forced", true)
+										.set("prompt", `秉公：交给赵奢至少一张牌`)
+    									.set("ai", function(card) {
+        									// 如果已经选中了 1 张牌，剩下的牌 AI 绝对不会选（返回 0）
+        									if (ui.selected.cards.length >= 1) {
+           										return 0;
+        									}
+        									// 对于第一张牌，优先给出价值最低的牌
+       										// 8 - get.value(card) 的意思是：牌的价值越低，返回值越高，AI 越优先选它
+        									return 8 - get.value(card);
+    									})					
+										.forResult();
+									await player.gain(result.cards)
+									if(event.targets[0].countCards("h") >= player.countCards("h")){
+										player.addGaintag(result.cards,"秉公")
+									}									
+								},
+								mod:{
+									cardname(card) {
+										if (card.hasGaintag("秉公")) {
+											return "sha";
+										}
+									},
+								},																
+							},
 						},
 					};					
 					/*if(lib.device||lib.node){
@@ -12151,8 +12344,7 @@ export default function () {
 				},
 				{
 					type: "players", data: [
-						"ff_leyi",
-						"ff_tiandan",
+						"ff_zhaoshe",
 					]
 				},
 				{
@@ -12161,13 +12353,7 @@ export default function () {
 				},
 				{
 					type: "players", data: [
-						"ff_mengchangjun",
-						"ff_xuhuang_gai",
-						"ff_sp_zhugeliang_gai",
-						"ffguojiagai",
-						"ff_luxungai",
-						"ff_chunshenjun",
-						"ff_zhuronggai",
+						"ff_wangguanggai",
 					]
 				},
 			];
