@@ -9543,8 +9543,18 @@ export default function () {
 								trigger: {
 									player: "damageBefore",
 								},
-								audio: "xinbaiyin",
 								async content(event, trigger, player) {
+									let audioList1 = [
+										`../extension/重塑系列削弱版/audio/ffjinghuan1.mp3`,
+										`../extension/重塑系列削弱版/audio/ffjinghuan2.mp3`
+									];
+									let audioList2 = [
+										`../extension/重塑系列削弱版/audio/ffjinghuan3.mp3`,
+										`../extension/重塑系列削弱版/audio/ffjinghuan4.mp3`
+									];									
+									game.broadcastAll((p) => {
+										game.playAudio(audioList1.randomGet());
+									}, player);									
 									const cards = Array.from(ui.discardPile.childNodes).slice(0);
 									const cards2 = Array.from(ui.discardPile.childNodes).slice(0);
 									for (const card of cards2) {
@@ -9602,6 +9612,9 @@ export default function () {
 										//trigger.source.addSkill("ffjinghuan_damage")
 										//trigger.source.markAuto("ffjinghuan_damage", 3)
 									} else if (result.control == "选项三") {
+										game.broadcastAll((p) => {
+											game.playAudio(audioList2.randomGet());
+										}, player);											
 										for (let i = 0; i < cards.length; i++) {
 											if(player.hasUseTarget(cards[i], true, false)){
 												await player.gain(cards[i])
