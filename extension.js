@@ -164,10 +164,9 @@ export default function () {
 							},
 							ffsimayigai: {
 								sex: "male",
-								group: "wei",
-								hp: 3,
-								skills: ["ffmoubiangai", "fflanggugai"],
-								doubleGroup: ["wei", "jin"],
+								group: "jin",
+								hp: 4,
+								skills: ["fffuzhi", "ffjinghuan"],
 								img: "extension/重塑系列削弱版/pic/ffsimayigai.jpg",
 							},
 							ffsunlianggai: {
@@ -663,6 +662,10 @@ export default function () {
 							ffmoubiangai_info: "转换技，当以你为目标的即时牌结算后，你可以①用X张牌交换该牌；②用上次获得的手牌交换牌堆顶X张牌(若势力为晋则改为牌堆底)",
 							fflanggugai_top: "狼顾-顶",
 							fflanggugai_bottom: "狼顾-底",
+							fffuzhi:"伏跖",
+							fffuzhi_info:"你可以执行首个可执行项并将一张非基本手牌当作任意基本牌使用或打出：1.明置所有手牌。2.将手牌摸至体力上限。3.使用弃牌堆所有明置牌。",
+							ffjinghuan:"鲸桓",
+							ffjinghuan_info:"当你受到伤害时，你可以执行武将牌上的任意一项。",
 							ffsunlianggai: "孙亮",
 							ffyanzhaogai: "宴诏",
 							ffyanzhaogai_info: "转换技，你使用牌指定目标后，你可以将之改为①【五谷丰登】②【杀】结算。",
@@ -9407,10 +9410,9 @@ export default function () {
 							},
 							fffuzhi: {
 								enable: ["chooseToUse"],
-								group: "fffuzhi_skip",
 								audio: "xinrenjie",
 								filter: function (event, player) {
-									if (!player.getCards("h", card => get.tag(card, "damage")).length > 0) {
+									if (player.getCards("h", card => get.type(card) != "basic").length == 0) {
 										return false
 									}
 									for (var name of lib.inpile) {
@@ -9437,10 +9439,11 @@ export default function () {
 										return {
 											audio: "fffuzhi",
 											async precontent(event, trigger, player) {
-												if (player.getCards("h", card => !card.hasGaintag("eternal_伏跖")).length != 0 && !player.getStorage("ffjinghuan").includes(1)) {
+												if (player.getCards("h", card => !card.hasGaintag("eternal_伏跖")).length != 0 ) {
 													await player.showCards(player.getCards("h"))
 													await player.addGaintag(player.getCards("h"), "eternal_伏跖");
-												} else if (player.getStorage("fffuzhi_skip").length == 0 && !player.getStorage("ffjinghuan").includes(2)) {
+												} 
+												/*else if (player.getStorage("fffuzhi_skip").length == 0 && !player.getStorage("ffjinghuan").includes(2)) {
 													if (player != _status.currentPhase) {
 														player.markAuto("fffuzhi_skip", "phaseBegin")
 														player.markAuto("fffuzhi_skip", "phaseJudge")
@@ -9454,14 +9457,10 @@ export default function () {
 															const evt = event.getParent(phase);
 															if (evt?.name === phase) { a++ }
 														}
-													}
-												} else if (player.countCards("h") != player.maxHp && !player.getStorage("ffjinghuan").includes(3)) {
-													if (player.countCards("h") > player.maxHp) {
-														await player.chooseToDiscard(player.countCards("h") - player.maxHp, true)
-													} else if (player.countCards("h") < player.maxHp) {
-														await player.drawTo(player.maxHp)
-													}
-												} else if (!player.getStorage("ffjinghuan").includes(4)) {
+													}*/
+												else if (player.countCards("h") < player.maxHp ) {
+													await player.drawTo(player.maxHp)
+												} else{
 													/*	let cards = game
 														.getGlobalHistory("cardMove", evt => {
 															if (evt.name.indexOf("lose") == 0) {
@@ -9492,15 +9491,17 @@ export default function () {
 															}).forResult()
 														*/
 														for (let i = 0; i < cards.length; i++) {
-															await player.gain(cards[i])
-															player.removeGaintag("eternal_伏跖", cards[i]);
-															await player.chooseUseTarget(cards[i], true, false)
+															if(player.hasUseTarget(cards[i], true, false)){
+																await player.gain(cards[i])
+																player.removeGaintag("eternal_伏跖", cards[i]);
+																await player.chooseUseTarget(cards[i], true, false)
+															}
 														}
 													}
 												}
 											},
 											filterCard(card) {
-												return get.tag(card, "damage")
+												return get.type(card) != "basic"
 											},
 											position: "h",
 											selectCard: 1,
@@ -9514,7 +9515,7 @@ export default function () {
 									var type = get.type2(name);
 									return ["basic"].includes(type);
 								},
-								subSkill: {
+								/*subSkill: {
 									"skip": {
 										trigger: {
 											global: ["phaseZhunbeiBefore", "phaseDrawBefore", "phaseJudgeBefore", "phaseUseBefore", "phaseDiscardBefore", "phaseJieshuBefore"]
@@ -9535,16 +9536,13 @@ export default function () {
 											}
 										}
 									}
-								}
+								}*/
 							},
 							ffjinghuan: {
 								trigger: {
 									player: "damageBefore",
 								},
 								audio: "xinbaiyin",
-								filter(event, player) {
-									return player.getStorage("ffjinghuan").length < 4 && event.source
-								},
 								async content(event, trigger, player) {
 									const cards = Array.from(ui.discardPile.childNodes).slice(0);
 									const cards2 = Array.from(ui.discardPile.childNodes).slice(0);
@@ -9553,23 +9551,23 @@ export default function () {
 											cards.remove(card)
 										}
 									}
-									const choiceList = ["明置所有手牌", "跳过你下两个阶段", "将手牌调整至体力上限", "使用中央区内的一张牌"];
-									const choices = ["选项一", "选项二", "选项三", "选项四"];
+									const choiceList = ["明置所有手牌", "将手牌调整至体力上限", "使用弃牌堆所有明置牌"];
+									const choices = ["选项一", "选项二", "选项三"];
 									if (player.getCards("h", card => !card.hasGaintag("eternal_伏跖")).length == 0) {
 										choiceList[0] = '<span style="opacity:0.5">' + choiceList[0] + "</span>";
 										choices.remove("选项一");
 									};
-									if (player.getStorage("fffuzhi_skip").length != 0) {
+									/*if (player.getStorage("fffuzhi_skip").length != 0) {
+										choiceList[1] = '<span style="opacity:0.5">' + choiceList[1] + "</span>";
+										choices.remove("选项二");
+									};*/
+									if (player.countCards("h") >= player.maxHp) {
 										choiceList[1] = '<span style="opacity:0.5">' + choiceList[1] + "</span>";
 										choices.remove("选项二");
 									};
-									if (player.countCards("h") == player.maxHp) {
+									if (cards.length == 0) {
 										choiceList[2] = '<span style="opacity:0.5">' + choiceList[2] + "</span>";
 										choices.remove("选项三");
-									};
-									if (cards.length == 0) {
-										choiceList[3] = '<span style="opacity:0.5">' + choiceList[3] + "</span>";
-										choices.remove("选项四");
 									};
 									var result = await player
 										.chooseControl()
@@ -9579,9 +9577,9 @@ export default function () {
 									if (result.control == "选项一") {
 										await player.showCards(player.getCards("h"))
 										await player.addGaintag(player.getCards("h"), "eternal_伏跖");
-										trigger.source.addSkill("ffjinghuan_damage")
-										trigger.source.markAuto("ffjinghuan_damage", 1)
-									} else if (result.control == "选项二") {
+										//trigger.source.addSkill("ffjinghuan_damage")
+										//trigger.source.markAuto("ffjinghuan_damage", 1)
+									} /*else if (result.control == "选项二") {
 										if (player != _status.currentPhase) {
 											player.markAuto("fffuzhi_skip", "phaseBegin")
 											player.markAuto("fffuzhi_skip", "phaseJudge")
@@ -9597,20 +9595,18 @@ export default function () {
 											}
 										}
 										trigger.source.addSkill("ffjinghuan_damage")
-										trigger.source.markAuto("ffjinghuan_damage", 2)
+										trigger.source.markAuto("ffjinghuan_damage", 2)*/
+									else if (result.control == "选项二") {
+										await player.drawTo(player.maxHp)
+										//trigger.source.addSkill("ffjinghuan_damage")
+										//trigger.source.markAuto("ffjinghuan_damage", 3)
 									} else if (result.control == "选项三") {
-										if (player.countCards("h") > player.maxHp) {
-											await player.chooseToDiscard(player.countCards("h") - player.maxHp, true)
-										} else if (player.countCards("h") < player.maxHp) {
-											await player.drawTo(player.maxHp)
-										}
-										trigger.source.addSkill("ffjinghuan_damage")
-										trigger.source.markAuto("ffjinghuan_damage", 3)
-									} else if (result.control == "选项四") {
 										for (let i = 0; i < cards.length; i++) {
-											await player.gain(cards[i])
-											player.removeGaintag("eternal_伏跖", cards[i]);
-											await player.chooseUseTarget(cards[i], true, false)
+											if(player.hasUseTarget(cards[i], true, false)){
+												await player.gain(cards[i])
+												player.removeGaintag("eternal_伏跖", cards[i]);
+												await player.chooseUseTarget(cards[i], true, false)
+											}
 										}
 										/*	var result = await player.chooseButton(["伏跖：使用一张牌", cards], true).set("ai", function (button) {
 											return get.value(button.link, _status.event.player);
@@ -9618,8 +9614,8 @@ export default function () {
 										await player.gain(result.links)
 										await player.chooseUseTarget(result.links,true,false)
 									*/
-										trigger.source.addSkill("ffjinghuan_damage")
-										trigger.source.markAuto("ffjinghuan_damage", 4)
+										//trigger.source.addSkill("ffjinghuan_damage")
+										//trigger.source.markAuto("ffjinghuan_damage", 4)
 									}
 								},
 								subSkill: {
@@ -12467,6 +12463,7 @@ export default function () {
 					type: "players", data: [
 						"ff_wangguanggai",
 						"ff_jiangwanfeiyigai",
+						"ffsimayigai",
 					]
 				},
 			];

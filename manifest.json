@@ -1,6 +1,6 @@
 {
-  "version": "v1.1.3",
-  "update": "v1.1.3新增武将赵奢，削弱重做王广，蒋琬费祎重做",
+  "version": "v1.1.4",
+  "update": "v1.1.4新增武将赵奢，削弱重做王广，重做武将蒋琬费祎和司马懿",
   "files": {
     "audio/ffbaoshu1.mp3": "44f4bb29fb5f7ec610e138272226fd799b4a598d",
     "audio/ffbaoshu2.mp3": "986ca3b5e8a73626bac12b64b6585f5cec269e85",
@@ -89,8 +89,8 @@
     "audio/ffzhangqiugai2.mp3": "5b044a1600e5d8138708c033a4a70b80c3f8f520",
     "audio/ffzhenliegai1.mp3": "1f0070d00cfce073a16da0db90371481a8a59f46",
     "audio/ffzhenliegai2.mp3": "1b52f4db27d418e62a9f98eac3151d66e137ee8e",
-    "extension.js": "9a35f4344cbdd545aa8f8d5f733e72f74498dd64",
-    "genManifest.js": "20c9ce782c040911e07dfd9ab6163233496e1c9b",
+    "extension.js": "1fc69afe1c3998d036d814e116288dcb510dc1b2",
+    "genManifest.js": "44d11da9827081c365fe959d13f2657bce66cd05",
     "info.json": "04cfb769a7406f43941172d8117317da32203171",
     "LICENSE": "8624bcdae55baeef00cd11d5dfcfa60f68710a02",
     "pic/ffbeimihugai.jpg": "9c6f02a60ebed68ef38288b009b97501fdfb487f",
@@ -122,7 +122,7 @@
     "pic/ffruanyugai.jpg": "fd3c7142e17e21fffe0036e5592a229f1f394a95",
     "pic/ffsimaaigai.jpg": "81d910c050a8a5aad1dc3b112e1bffe3f86acb1b",
     "pic/ffsimahuigai.jpg": "63b683d0a3f437688d0e7055f876353abb936368",
-    "pic/ffsimayigai.jpg": "c0b351bf8ab21ad5287e5ac900dc9916abf22772",
+    "pic/ffsimayigai.jpg": "131d57462019c617b9ddd5ad02d2144c6318d0fd",
     "pic/ffspliubeigai.jpg": "b369615289d58a7197651e2587c97ad7c56c8f38",
     "pic/ffspxuyougai.jpg": "05204d580e93f155b7b5fba1b0331dc01e085178",
     "pic/ffspzhugelianggai.jpg": "96a729113940976e174fc26bf5f9653abb2d7e01",
