@@ -611,7 +611,7 @@ export default function () {
 							juejigai_info: "锁定技，连招技（两张同类型的牌），你摸一张牌且你使用的下一张牌无次数和距离限制。",
 							fflvmenggai: "吕蒙",
 							ffdujianggai: "渡江",
-							ffdujianggai_info: "锁定技，当你于一轮内第X次使用一种花色的牌时，该牌额外结算一次且阿蒙视为未发动过。(X为你本轮使用过的牌数)",
+							ffdujianggai_info: "锁定技，当你于一轮内第X次使用一种花色的牌时，你摸一张牌，该牌额外结算一次，且阿蒙视为未发动过。(X为你本轮使用过的牌数)",
 							ffamenggai: "阿蒙",
 							ffamenggai_info: "出牌阶段限一次，你可以重铸至多X张牌，然后令X增加或减少等量点。",
 							ffzhangjiaogai: "张角",
@@ -663,7 +663,7 @@ export default function () {
 							fflanggugai_top: "狼顾-顶",
 							fflanggugai_bottom: "狼顾-底",
 							fffuzhi:"伏跖",
-							fffuzhi_info:"你可以执行首个可执行项并将一张非基本手牌当作任意基本牌使用或打出：1.明置所有手牌。2.将手牌摸至体力上限。3.使用弃牌堆所有明置牌。",
+							fffuzhi_info:"你可以执行首个可执行项并将一张非基本手牌当作任意基本牌使用：1.明置所有手牌。2.将手牌摸至体力上限。3.使用弃牌堆所有明置牌。",
 							ffjinghuan:"鲸桓",
 							ffjinghuan_info:"当你受到伤害时，你可以执行武将牌上的任意一项。",
 							ffsunlianggai: "孙亮",
@@ -1795,6 +1795,7 @@ export default function () {
 								},
 								content() {
 									trigger.effectCount++;
+									player.draw(1);
 									if (player.hasSkill("ffamenggai")) {
 										var stat = player.getStat().skill
 										delete stat.ffamenggai
@@ -12464,6 +12465,7 @@ export default function () {
 						"ff_wangguanggai",
 						"ff_jiangwanfeiyigai",
 						"ffsimayigai",
+						"fflvmenggai",
 					]
 				},
 			];

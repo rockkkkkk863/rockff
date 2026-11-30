@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const EXT_DIR = './';          // 脚本放在扩展根目录运行
 const OUTPUT = 'manifest.json';
 const VERSION = 'v1.1.4';      // 版本号，每次更新请修改
-const UPDATE_NOTE = 'v1.1.4新增武将赵奢，削弱重做王广，重做武将蒋琬费祎和司马懿'; // 更新说明
+const UPDATE_NOTE = 'v1.1.4新增武将赵奢，削弱重做王广，重做武将蒋琬费祎和司马懿，加强吕蒙'; // 更新说明
 
 // 递归获取所有文件相对路径
 function walkDir(dir, baseDir, fileList = []) {
