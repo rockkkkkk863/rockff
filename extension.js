@@ -5531,6 +5531,13 @@ export default function () {
 										}
 									},
 								},
+								onChooseToUse(event) {
+									if(!game.online && !event.ffjieyigai){
+										const player = get.player();
+										const evt = lib.skill.dcjianying.getLastUsed(player);
+										event.set("ffjieyigai", evt);
+									}
+								},									
 								hiddenCard(player, name) {
 									if (!player.storage.ffjieyigai) {
 										return name === "wuxie"
@@ -5545,7 +5552,7 @@ export default function () {
 									if (!player.storage.ffjieyigai) {
 										return event.filterCard({ name: "wuxie", isCard: true }, player, event)
 									}
-									const evt = lib.skill.dcjianying.getLastUsed(player);
+									const evt = event.ffjieyigai;
 									if (!evt || !evt.card || get.type(evt.card) == "equip" || get.type(evt.card) == "delay") {
 										return false
 									}
