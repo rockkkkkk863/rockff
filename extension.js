@@ -832,11 +832,11 @@ export default function () {
 							ffshuzegai_info:"每回合每项限一次，当你翻至正面/解除横置/脱离醉酒状态时，你可以视为使用一张【桃】或【五谷丰登】。",	
 							ff_wangyigai:"王异",
 							ffhuaixingai:"怀心",
-							ffhuaixingai_info:"锁定技，每回合每名角色限一此，你使用牌指定一名角色时，你选择并令其发动你武将牌上一个其他技能。",
+							ffhuaixingai_info:"锁定技，你使用牌结算后，改变目标的连环状态。",
 							ffzhenliegai:"贞烈",
-							ffzhenliegai_info:"出牌阶段限一次，你可以执行前X项：1.横置一名角色，若你未横置，改为你。2.交给已横置角色各一张牌。3.获得已横置角色各一张牌。4.受到一点火焰伤害。（X为场上横置角色数且至少为1）",
+							ffzhenliegai_info:"出牌阶段，你可以依次执行：1.横置一名角色；2.交给已横置角色各一张牌；3.受到一点火焰伤害。若无法执行则此技能本回合失效。",
 							ffmijigai:"秘计",
-							ffmijigai_info:"出牌阶段限一次，你可以复原你武将牌。若你武将牌未因此/因此发生变化，你将手牌数调整至体力值/体力值调整至手牌数。",
+							ffmijigai_info:"一名角色的武将牌复原后，你可以令其将手牌数调整至体力值或将体力值调整至手牌数。",
 							ff_ruanjigai:"阮籍",
 							ffyucigai:"喻辞",
 							ffyucigai_info:"锁定技，你使用或即时牌结算后，将其置入你首个空置的装备栏。若此时装备栏牌数等同于其字数，你摸一张牌。",
@@ -8067,7 +8067,7 @@ export default function () {
 									}
 								}
 							},
-							ffhuaixingai: {
+							/*ffhuaixingai: {
 								audio: "olzhenlie",
 								trigger: {
 									player: "useCardToPlayered",
@@ -8102,35 +8102,49 @@ export default function () {
 										}
 									}
 								}
-							},
+							},*/
+							ffhuaixingai: {
+								audio: "olzhenlie",	
+								trigger: {
+									player: "useCardAfter",
+								},
+								filter(event,player){
+									return event.targets.length > 0
+								},
+								forced: true,
+								async content(event, trigger, player) {
+									for(const target of trigger.targets){
+										if(target.isLinked()){
+											await target.link(false);
+										}else{await target.link(true);}
+									}
+								},
+							},						
 							ffzhenliegai: {
 								enable: "phaseUse",
 								audio: "ext:重塑系列削弱版/audio:2",
-								usable: 1,
+								filter(event,player){
+									const targets = game.players.sortBySeat().slice();
+									for (let target of targets) {
+										if(!target.isLinked()){return true}
+									}									
+								},
 								async content(event, trigger, player) {
 									var a = game.filterPlayer(current => current.isLinked()).length
-									if (a != game.filterPlayer(current => current.isAlive()).length) {
-										if (!player.isLinked()) {
-											player.link(true)
-										} else {
-											var result = await player.chooseTarget()
-												.set("filterTarget", function (card, player, target) {
-													return !target.isLinked()
-												})
-												.set("selectTarget", 1)
-												.set("forced", true)
-												.set("prompt", "横置一名角色")
-												.forResult()
-											await result.targets[0].link(true)
-										}
-									}
-									if (a > 1 && game.hasPlayer(current => current.isLinked())) {
-										for (const target of game.filterPlayer(current => current.isLinked()).sortBySeat()) {
+									var result = await player.chooseTarget()
+										.set("filterTarget", function (card, player, target) {
+											return !target.isLinked()
+										})
+										.set("selectTarget", 1)
+										.set("forced", true)
+										.set("prompt", "横置一名角色")
+										.forResult()
+									await result.targets[0].link(true)
+									if (game.hasPlayer(current => current.isLinked() && current != player)) {
+										for (const target of game.filterPlayer(current => current.isLinked() && current != player).sortBySeat()) {
 											if (player.countCards("he") == 0) {
+												player.tempBanSkill("ffzhenliegai")
 												break;
-											}
-											if (target == player) {
-												continue;
 											}
 											var result = await player.chooseCard()
 												.set("position", "he")
@@ -8140,21 +8154,19 @@ export default function () {
 												.forResult()
 											await player.give(result.cards, target);
 										}
-									}
-									if (a > 2 && game.hasPlayer(current => current.isLinked())) {
+										player.damage("fire")
+									}else{player.tempBanSkill("ffzhenliegai")}
+									/*if (a > 2 && game.hasPlayer(current => current.isLinked())) {
 										for (const target of game.filterPlayer(current => current.isLinked()).sortBySeat()) {
 											if (target == player || target.countCards("he") == 0) {
 												continue;
 											}
 											player.gainPlayerCard(target, "he")
 										}
-									}
-									if (a > 3) {
-										player.damage("fire")
-									}
+									}*/
 								}
 							},
-							ffmijigai: {
+							/*ffmijigai: {
 								enable: "phaseUse",
 								audio: "ext:重塑系列削弱版/audio:2",
 								usable: 1,
@@ -8182,7 +8194,42 @@ export default function () {
 										}
 									}
 								}
-							},
+							},*/
+							ffmijigai: {
+								audio: "ext:重塑系列削弱版/audio:2",
+								trigger:{
+									global: ["linkAfter","turnOverAfter"],
+								},
+								filter(event,player){
+									if(event.name == "link"){return !event.player.isLinked()}
+									if(event.name == "turnOver"){return !event.player.isTurnedOver()}
+								},
+								async content(event, trigger, player) {
+									var tar = trigger.player
+									var a = tar.hp
+									var b = tar.countCards("h")									
+									const choiceList = [`令${tar.getName()}将手牌数调整至体力值`, `令${tar.getName()}将体力值调整至手牌数`];
+									const choices = ["选项一", "选项二", "cancel2"];
+									var result = await player
+										.chooseControl()
+										.set("controls", choices)
+										.set("choiceList", choiceList)
+										.forResult();
+									if (result.control == "选项一") {
+										if (a > b) {
+											tar.drawTo(a)
+										} else if (a < b) {
+											tar.chooseToDiscard(b - a, true)
+										}																				
+									}else if(result.control == "选项二"){
+										if (a > b) {
+											tar.loseHp(a - b)
+										} else if (a < b) {
+											tar.recover(b - a)
+										}										
+									}									
+								},
+							},							
 							ffyucigai: {
 								trigger: {
 									player: "useCardAfter",
@@ -12493,6 +12540,7 @@ export default function () {
 						"ff_jiangwanfeiyigai",
 						"ffsimayigai",
 						"fflvmenggai",
+						"ff_wangyigai",
 					]
 				},
 			];
