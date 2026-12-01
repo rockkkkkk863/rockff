@@ -8672,6 +8672,14 @@ export default function () {
 									"spade": {
 										enable: "chooseToUse",
 										audio: "oltianhou",
+										onChooseToUse(event) {
+											if (!game.online && !event.ffshizhenggai_spade) {
+												const player = get.player();
+												const evt = lib.skill.dcjianying.getLastUsed(player);
+												event.set("ffshizhenggai_spade_cards", _status.discarded);
+												event.set("ffshizhenggai_spade", evt);
+											}
+										},										
 										hiddenCard(player, name) {
 											const cur = _status.discarded
 											if (!player.hasCard(card => { return get.suit(card) === 'spade' }) || cur.map(card => get.suit(card)).unique().includes("spade")) {
@@ -8683,11 +8691,11 @@ export default function () {
 											}
 										},
 										filter(event, player) {
-											const cur = _status.discarded
+											const cur = event.ffshizhenggai_spade_cards;
 											if (!player.hasCard(card => { return get.suit(card) === 'spade' }) || cur.map(card => get.suit(card)).unique().includes("spade")) {
 												return false
 											}
-											const evt = lib.skill.dcjianying.getLastUsed(player);
+											const evt = event.ffshizhenggai_spade;
 											if (!evt || !evt.card || get.type(evt.card) == "equip" || get.type(evt.card) == "delay") {
 												return false
 											}
@@ -8708,6 +8716,14 @@ export default function () {
 									"club": {
 										enable: "chooseToUse",
 										audio: "oltianhou",
+										onChooseToUse(event) {
+											if (!game.online && !event.ffshizhenggai_spade) {
+												const player = get.player();
+												const evt = lib.skill.dcjianying.getLastUsed(player);
+												event.set("ffshizhenggai_club_cards", _status.discarded);
+												event.set("ffshizhenggai_club", evt);
+											}
+										},												
 										hiddenCard(player, name) {
 											const cur = _status.discarded
 											if (!player.hasCard(card => { return get.suit(card) === 'club' }) || cur.map(card => get.suit(card)).unique().includes("club")) {
@@ -8719,11 +8735,11 @@ export default function () {
 											}
 										},
 										filter(event, player) {
-											const cur = _status.discarded
+											const cur = event.ffshizhenggai_club_cards;
 											if (!player.hasCard(card => { return get.suit(card) === 'club' }) || cur.map(card => get.suit(card)).unique().includes("club")) {
 												return false
 											}
-											const evt = lib.skill.dcjianying.getLastUsed(player);
+											const evt = event.ffshizhenggai_club;
 											if (!evt || !evt.card || get.type(evt.card) == "equip" || get.type(evt.card) == "delay") {
 												return false
 											}
@@ -8744,6 +8760,14 @@ export default function () {
 									"heart": {
 										enable: "chooseToUse",
 										audio: "oltianhou",
+										onChooseToUse(event) {
+											if (!game.online && !event.ffshizhenggai_spade) {
+												const player = get.player();
+												const evt = lib.skill.dcjianying.getLastUsed(player);
+												event.set("ffshizhenggai_heart_cards", _status.discarded);
+												event.set("ffshizhenggai_heart", evt);
+											}
+										},											
 										hiddenCard(player, name) {
 											const cur = _status.discarded
 											if (!player.hasCard(card => { return get.suit(card) === 'heart' }) || cur.map(card => get.suit(card)).unique().includes("heart")) {
@@ -8755,11 +8779,11 @@ export default function () {
 											}
 										},
 										filter(event, player) {
-											const cur = _status.discarded
+											const cur = event.ffshizhenggai_heart_cards;
 											if (!player.hasCard(card => { return get.suit(card) === 'heart' }) || cur.map(card => get.suit(card)).unique().includes("heart")) {
 												return false
 											}
-											const evt = lib.skill.dcjianying.getLastUsed(player);
+											const evt = event.ffshizhenggai_heart;
 											if (!evt || !evt.card || get.type(evt.card) == "equip" || get.type(evt.card) == "delay") {
 												return false
 											}
@@ -8780,6 +8804,14 @@ export default function () {
 									"diamond": {
 										enable: "chooseToUse",
 										audio: "oltianhou",
+										onChooseToUse(event) {
+											if (!game.online && !event.ffshizhenggai_spade) {
+												const player = get.player();
+												const evt = lib.skill.dcjianying.getLastUsed(player);
+												event.set("ffshizhenggai_diamond_cards", _status.discarded);
+												event.set("ffshizhenggai_diamond", evt);
+											}
+										},											
 										hiddenCard(player, name) {
 											const cur = _status.discarded
 											if (!player.hasCard(card => { return get.suit(card) === 'diamond' }) || cur.map(card => get.suit(card)).unique().includes("diamond")) {
@@ -8791,11 +8823,11 @@ export default function () {
 											}
 										},
 										filter(event, player) {
-											const cur = _status.discarded
+											const cur = event.ffshizhenggai_diamond_cards;
 											if (!player.hasCard(card => { return get.suit(card) === 'diamond' }) || cur.map(card => get.suit(card)).unique().includes("diamond")) {
 												return false
 											}
-											const evt = lib.skill.dcjianying.getLastUsed(player);
+											const evt = event.ffshizhenggai_diamond;
 											if (!evt || !evt.card || get.type(evt.card) == "equip" || get.type(evt.card) == "delay") {
 												return false
 											}
@@ -9494,10 +9526,7 @@ export default function () {
 														}
 													}
 													if (cards.length > 0) {
-														/*	var result = await player.chooseButton(["伏跖：使用一张牌", cards], true).set("ai", function (button) {
-																return get.value(button.link, _status.event.player);
-															}).forResult()
-														*/
+														player.logSkill("ffsimayiaudio", player, null, null);
 														for (let i = 0; i < cards.length; i++) {
 															if(player.hasUseTarget(cards[i], true, false)){
 																await player.gain(cards[i])
@@ -9548,20 +9577,10 @@ export default function () {
 							},
 							ffjinghuan: {
 								trigger: {
-									player: "damageBefore",
+									player: "damageBegin",
 								},
-								async content(event, trigger, player) {
-									let audioList1 = [
-										`../extension/重塑系列削弱版/audio/ffjinghuan1.mp3`,
-										`../extension/重塑系列削弱版/audio/ffjinghuan2.mp3`
-									];
-									let audioList2 = [
-										`../extension/重塑系列削弱版/audio/ffjinghuan3.mp3`,
-										`../extension/重塑系列削弱版/audio/ffjinghuan4.mp3`
-									];									
-									game.broadcastAll((p) => {
-										game.playAudio(audioList1.randomGet());
-									}, player);									
+								audio: "ext:重塑系列削弱版/audio:2",
+								async content(event, trigger, player) {							
 									const cards = Array.from(ui.discardPile.childNodes).slice(0);
 									const cards2 = Array.from(ui.discardPile.childNodes).slice(0);
 									for (const card of cards2) {
@@ -9619,9 +9638,7 @@ export default function () {
 										//trigger.source.addSkill("ffjinghuan_damage")
 										//trigger.source.markAuto("ffjinghuan_damage", 3)
 									} else if (result.control == "选项三") {
-										game.broadcastAll((p) => {
-											game.playAudio(audioList2.randomGet());
-										}, player);											
+										player.logSkill("ffsimayiaudio", player, null, null);									
 										for (let i = 0; i < cards.length; i++) {
 											if(player.hasUseTarget(cards[i], true, false)){
 												await player.gain(cards[i])
@@ -9629,17 +9646,11 @@ export default function () {
 												await player.chooseUseTarget(cards[i], true, false)
 											}
 										}
-										/*	var result = await player.chooseButton(["伏跖：使用一张牌", cards], true).set("ai", function (button) {
-											return get.value(button.link, _status.event.player);
-										}).forResult()
-										await player.gain(result.links)
-										await player.chooseUseTarget(result.links,true,false)
-									*/
 										//trigger.source.addSkill("ffjinghuan_damage")
 										//trigger.source.markAuto("ffjinghuan_damage", 4)
 									}
 								},
-								subSkill: {
+								/*subSkill: {
 									"damage": {
 										trigger: {
 											player: "damageEnd",
@@ -9654,8 +9665,11 @@ export default function () {
 											player.removeSkill("ffjinghuan_damage")
 										}
 									}
-								}
+								}*/
 							},
+							ffsimayiaudio:{
+								audio: "ext:重塑系列削弱版/audio:2",
+							},							
 							ffshaozigai: {
 								enable: "chooseToUse",
 								audio: "olduanliang",
@@ -11348,6 +11362,7 @@ export default function () {
 								zhuanhuanji: true,
 								mark: true,
 								marktext: "☯",
+								audio: "ext:重塑系列削弱版/audio:2",
 								intro: {
 									content: function (storage, player) {
 										var str = "韵律技，每轮限一次，你可以分配牌堆顶的牌并视为使用";
@@ -11404,15 +11419,6 @@ export default function () {
 									backup: function (links, player) {
 										return {
 											async precontent(event, trigger, player) {
-												if (!player.storage.ffdanqigai) {
-													game.broadcastAll((p) => {
-														game.playAudio(`../extension/重塑系列削弱版/audio/ffdanqigai${[1].randomGet()}.mp3`);
-													}, player);
-												}else{
-													game.broadcastAll((p) => {
-														game.playAudio(`../extension/重塑系列削弱版/audio/ffdanqigai${[2].randomGet()}.mp3`);
-													}, player);													
-												}
 												const links = lib.skill.ffdanqigai_backup.links											
 												player.markAuto("ffdanqigai_use",links[0][2])
 												player.logSkill("ffdanqigai");
@@ -11432,6 +11438,7 @@ export default function () {
 													await result.targets[0].gain(card)
 												}
 											},
+											audio:"ffdanqigai",
 											filterCard: () => false,
 											selectCard: -1,
 											popname: true,
