@@ -15,18 +15,18 @@ export default function () {
 				//史诗
 				var pj_s = [
 					"ffwangcangai","ff_liuan_gai","ff_menghuogai","ff_zhuronggai","ff_zhangjinyungai","ff_luxungai","ffmihenggai","ffyangbiaogai","ff_sp_liubei_gai","ff_liuhuigai",
-					"ff_mengchangjun","ffsp_xuyougai","ff_yujigai","ff_jiananfeng_gai","ff_xiexuangai","ffsimayigai","ff_zhaoshe","ff_wangguanggai",
+					"ff_mengchangjun","ffsp_xuyougai","ff_yujigai","ff_jiananfeng_gai","ff_xiexuangai","ffsimayigai","ff_zhaoshe","ff_wangguanggai","ff_wangyigai",
 				];
 				//精品
 				var pj_a = [
 					"ff_jiangweigai","ffguojiagai","ff_ruanyu_gai","ff_xuhuang_gai","ff_ruanjigai","ff_xunyuxunyougai","ffzhugelianggai","ff_sp_zhugeliang_gai","ff_puyuangai","ff_beimihugai",
-					"ff_chunshenjun","ff_leyi","ff_pingyuanjun","ff_xinlingjun","ff_yangzhengai",
+					"ff_chunshenjun","ff_leyi","ff_pingyuanjun","ff_xinlingjun","ff_yangzhengai","fflvmenggai",
 				];
 				//平凡
 				var pj_b = [
-					"ff_caopigai","ff_caozhigai","ffgaotanglonggai","ff_xunyu_gai","ff_guohuaigai","ff_wangyigai","ff_xuncangai","ffmachaogai","ff_jiangwanfeiyigai",
-					"ff_pangtonggai","ff_zhouqungai","ff_zhugezhangai","ff_chenwudongxigai","fflvmenggai","ffsunlianggai","ff_lusu_gai","ff_lujigai","ff_sunhegai","ff_xuyanzhangmigai",
-					"ffjiaxugai","ffzhangjiaogai","ff_fazheng_gai","ff_simahui_gai","ff_yanwen_gai","ff_hanshaogai","ff_gai_liru","ff_taishicigai","ff_tiandan","w_zhengquangai",
+					"ff_caopigai","ff_caozhigai","ffgaotanglonggai","ff_xunyu_gai","ff_guohuaigai","ff_xuncangai","ffmachaogai","ff_jiangwanfeiyigai","ff_tiandan","w_zhengquangai",
+					"ff_pangtonggai","ff_zhouqungai","ff_zhugezhangai","ff_chenwudongxigai","ffsunlianggai","ff_lusu_gai","ff_lujigai","ff_sunhegai","ff_xuyanzhangmigai",
+					"ffjiaxugai","ffzhangjiaogai","ff_fazheng_gai","ff_simahui_gai","ff_yanwen_gai","ff_hanshaogai","ff_gai_liru","ff_taishicigai",
 				];				
 				for (var i = 0; i < pj_sss.length; i++) {
 					lib.rank.rarity.legend.push(pj_sss[i]);
@@ -611,9 +611,9 @@ export default function () {
 							juejigai_info: "锁定技，连招技（两张同类型的牌），你摸一张牌且你使用的下一张牌无次数和距离限制。",
 							fflvmenggai: "吕蒙",
 							ffdujianggai: "渡江",
-							ffdujianggai_info: "锁定技，当你于一轮内第X次使用一种花色的牌时，你摸一张牌，该牌额外结算一次，且阿蒙视为未发动过。(X为你本轮使用过的牌数)",
+							ffdujianggai_info: "锁定技，当X大于你的手牌数时，【阿蒙】视为未发动过且你使用的下一张牌额外结算一次。(X为你本回合使用的牌数)",
 							ffamenggai: "阿蒙",
-							ffamenggai_info: "出牌阶段限一次，你可以重铸至多X张牌，然后令X增加或减少等量点。",
+							ffamenggai_info: "出牌阶段限一次，你可以重铸至多X张牌，然后你依次使用其中可使用的牌。(X为你本回合使用的牌数)",
 							ffzhangjiaogai: "张角",
 							fftaipinggai: "太平",
 							fftaipinggai_info: "当你造成或受到伤害后，你可以展示任意张手牌并摸等量的牌，分配这些牌，并弃置其余未分配的牌。(每名角色每次限三张)。",
@@ -1776,148 +1776,95 @@ export default function () {
 								forced: true,
 								locked: true,
 								audio: "botu",
-								group: ["ffdujianggai_jilu", "ffdujianggai_meihua", "ffdujianggai_fangpian", "ffdujianggai_heitao", "ffdujianggai_hongtao", "ffdujianggai_mark"],
 								trigger: {
-									player: "useCard",
+									player: ["useCardAfter", "loseAfter"],
+									global: ["loseAsyncAfter", "equipAfter", "addToExpansionAfter", "gainAfter", "addJudgeAfter"],
 								},
 								filter(event, player) {
-									if (get.suit(event.card) == "spade" && player.countMark("ffdujianggai_jilu") != player.countMark("ffdujianggai_heitao")) {
-										return false;
-									} else if (get.suit(event.card) == "heart" && player.countMark("ffdujianggai_jilu") != player.countMark("ffdujianggai_hongtao")) {
-										return false;
-									} else if (get.suit(event.card) == "diamond" && player.countMark("ffdujianggai_jilu") != player.countMark("ffdujianggai_fangpian")) {
-										return false;
-									} else if (get.suit(event.card) == "club" && player.countMark("ffdujianggai_jilu") != player.countMark("ffdujianggai_meihua")) {
-										return false;
-									} else {
-										return true;
-									}
+									const bool1 = event.getg && event.getg(player)?.length;
+									const bool2 = event.getl && event.getl(player)?.hs?.length;								
+									if (event.name != "useCard" && !bool1 && !bool2) {
+										return false
+									};
+									const len = event.cards.length;
+									if(event.name == "gain" && player.countCards("h") - len < player.getHistory("useCard").length){
+										return false
+									}else if(player.countCards("h") + len < player.getHistory("useCard").length){
+										return false
+									}							
+									return 	player.getHistory("useCard").length > player.countCards("h")								
 								},
-								content() {
-									trigger.effectCount++;
-									player.draw(1);
+								async content(event, trigger, player) {
+									player.addSkill("ffdujianggai_use");
 									if (player.hasSkill("ffamenggai")) {
 										var stat = player.getStat().skill
 										delete stat.ffamenggai
 									}
 								},
-								subSkill: {
-									jilu: {
-										name: "ffdujianggai_jilu",
-										forced: true,
-										locked: true,
+								mark: true,
+								intro: {
+									name: "本回合使用牌数",
+									content: function (storage, player) {
+										return `本回合使用牌数:${player.getHistory("useCard").length}`
+									},
+								},
+								sub:true,
+								marktext: "用",								
+								subSkill:{
+									use: {
+										charlotte: true,
 										trigger: {
 											player: "useCard",
 										},
-										filter(event, player) {
-											return true;
-										},
+										forced: true,
 										popup: false,
-										content: function () {
-											player.addMark("ffdujianggai_jilu", 1);
-											if (get.suit(trigger.card) == "spade") {
-												player.addMark("ffdujianggai_heitao", 1);
-											} else if (get.suit(trigger.card) == "heart") {
-												player.addMark("ffdujianggai_hongtao", 1);
-											} else if (get.suit(trigger.card) == "diamond") {
-												player.addMark("ffdujianggai_fangpian", 1);
-											} else if (get.suit(trigger.card) == "club") {
-												player.addMark("ffdujianggai_meihua", 1);
-											}
+										async content(event, trigger, player) {
+											trigger.effectCount++;
+											player.removeSkill("ffdujianggai_use");
+										},
+										mark: true,
+										marktext: "渡",	
+										intro: {
+											content: "使用的下一张牌额外结算一次",
 										},
 										sub: true,
-										sourceSkill: "ffdujianggai",
-										intro: {
-											name: "总使用次数",
-											content: function (storage, player) {
-												return
-											},
-										},
-										marktext: "总",
-										"_priority": 1,
-									},
-									meihua: {
-										name: "ffdujianggai_meihua",
-										sourceSkill: "ffdujianggai",
-										intro: {
-											name: "梅花",
-											content: function (storage, player) {
-												return
-											},
-										},
-										marktext: "♣️"
-									},
-									heitao: {
-										name: "ffdujianggai_heitao",
-										sourceSkill: "ffdujianggai",
-										intro: {
-											name: "黑桃",
-											content: function (storage, player) {
-												return
-											},
-										},
-										marktext: "♠️"
-									},
-									hongtao: {
-										name: "ffdujianggai_hongtao",
-										sourceSkill: "ffdujianggai",
-										intro: {
-											name: "红桃",
-											content: function (storage, player) {
-												return
-											},
-										},
-										marktext: "♥️"
-									},
-									fangpian: {
-										name: "ffdujianggai_fangpian",
-										sourceSkill: "ffdujianggai",
-										intro: {
-											name: "方片",
-											content: function (storage, player) {
-												return
-											},
-										},
-										marktext: "♦️"
-									},
-									"mark": {
-										forced: true,
-										trigger: {
-											global: "roundEnd"
-										},
-										content: function () {
-											player.clearMark("ffdujianggai_jilu");
-											player.clearMark("ffdujianggai_meihua");
-											player.clearMark("ffdujianggai_fangpian");
-											player.clearMark("ffdujianggai_hongtao");
-											player.clearMark("ffdujianggai_heitao");
-										},
-									},
-								},
+										sourceSkill: "ffdujianggai",										
+									},									
+								}
 							},
 							ffamenggai: {
 								enable: "phaseUse",
-								audio: ["qinxue", "qinxue2"],
+								audio: "qinxue",
+								filter(event,player){
+									return player.getHistory("useCard").length > 0
+								},
 								filterCard: true,
 								position: "he",
 								usable: 1,
 								selectCard() {
-									if (get.player().countMark("ffdujianggai_jilu") < 1) return [-1]
-									return [1, get.player().countMark("ffdujianggai_jilu")]
+									return [1, get.player().getHistory("useCard").length]
 								},
 								async content(event, trigger, player) {
 									player.recast(event.cards);
-									const choices = ['增加X', '减小X'];
-									var result = await player
-										.chooseControl()
-										.set("controls", choices)
-										.forResult();
-									if (result.control == "增加X") {
-										await player.addMark("ffdujianggai_jilu", event.cards.length);
-									} else if (result.control == "减小X") {
-										await player.removeMark("ffdujianggai_jilu", event.cards.length);
-									}
-								},
+									var cardsx = []
+									for(const card of event.cards){
+										if(player.hasUseTarget(card,true,false)){
+											cardsx.push(card)
+										}
+									};
+									var l = cardsx.length
+									if(l > 0){
+										for (var i = 0; i < l; i++) {
+											const result = await player
+												.chooseButton([`阿蒙：使用其中一张牌`, cardsx], true, 1)
+												.forResult();
+											if (result?.bool && result.links?.length && player.hasUseTarget(result.links[0],true,false)) {
+												await player.chooseUseTarget(result.links[0],true,false)
+											};
+											cardsx.remove(result.links[0])													
+										}					
+									}		
+								},							
 							},
 							fftaipinggai: {
 								group: ["fftaipinggai_fenpei"],
@@ -7837,6 +7784,7 @@ export default function () {
 								},
 								audio: "clanjianji",
 								forced:true,
+								locked: true,
 								async content(event, trigger, player) {
 									let cards = game
 										.getGlobalHistory("cardMove", evt => {
@@ -8429,7 +8377,7 @@ export default function () {
 									var result = await player
 										.chooseButton(
 											[
-												"应战：请选择至多两项：",//输出的提示性语句
+												"应战：请选择至少一项：",//输出的提示性语句
 												[
 													[
 														[0, "视为使用一张【决斗】"],
@@ -8764,7 +8712,7 @@ export default function () {
 										enable: "chooseToUse",
 										audio: "oltianhou",
 										onChooseToUse(event) {
-											if (!game.online && !event.ffshizhenggai_spade) {
+											if (!game.online && !event.ffshizhenggai_club) {
 												const player = get.player();
 												const evt = lib.skill.dcjianying.getLastUsed(player);
 												event.set("ffshizhenggai_club_cards", _status.discarded);
@@ -8808,7 +8756,7 @@ export default function () {
 										enable: "chooseToUse",
 										audio: "oltianhou",
 										onChooseToUse(event) {
-											if (!game.online && !event.ffshizhenggai_spade) {
+											if (!game.online && !event.ffshizhenggai_heart) {
 												const player = get.player();
 												const evt = lib.skill.dcjianying.getLastUsed(player);
 												event.set("ffshizhenggai_heart_cards", _status.discarded);
@@ -8852,7 +8800,7 @@ export default function () {
 										enable: "chooseToUse",
 										audio: "oltianhou",
 										onChooseToUse(event) {
-											if (!game.online && !event.ffshizhenggai_spade) {
+											if (!game.online && !event.ffshizhenggai_diamond) {
 												const player = get.player();
 												const evt = lib.skill.dcjianying.getLastUsed(player);
 												event.set("ffshizhenggai_diamond_cards", _status.discarded);
@@ -9653,49 +9601,51 @@ export default function () {
 										choiceList[2] = '<span style="opacity:0.5">' + choiceList[2] + "</span>";
 										choices.remove("选项三");
 									};
-									var result = await player
-										.chooseControl()
-										.set("controls", choices)
-										.set("choiceList", choiceList)
-										.forResult();
-									if (result.control == "选项一") {
-										await player.showCards(player.getCards("h"))
-										await player.addGaintag(player.getCards("h"), "eternal_伏跖");
-										//trigger.source.addSkill("ffjinghuan_damage")
-										//trigger.source.markAuto("ffjinghuan_damage", 1)
-									} /*else if (result.control == "选项二") {
-										if (player != _status.currentPhase) {
-											player.markAuto("fffuzhi_skip", "phaseBegin")
-											player.markAuto("fffuzhi_skip", "phaseJudge")
-										} else {
-											var a = 0
-											for (const phase of lib.phaseName) {
-												if (a == 1 || a == 2) {
-													player.markAuto("fffuzhi_skip", phase)
-													a++
+									if(choices.length > 0){
+										var result = await player
+											.chooseControl()
+											.set("controls", choices)
+											.set("choiceList", choiceList)
+											.forResult();
+										if (result.control == "选项一") {
+											await player.showCards(player.getCards("h"))
+											await player.addGaintag(player.getCards("h"), "eternal_伏跖");
+											//trigger.source.addSkill("ffjinghuan_damage")
+											//trigger.source.markAuto("ffjinghuan_damage", 1)
+										} /*else if (result.control == "选项二") {
+											if (player != _status.currentPhase) {
+												player.markAuto("fffuzhi_skip", "phaseBegin")
+												player.markAuto("fffuzhi_skip", "phaseJudge")
+											} else {
+												var a = 0
+												for (const phase of lib.phaseName) {
+													if (a == 1 || a == 2) {
+														player.markAuto("fffuzhi_skip", phase)
+														a++
+													}
+													const evt = event.getParent(phase);
+													if (evt?.name === phase) { a++ }
 												}
-												const evt = event.getParent(phase);
-												if (evt?.name === phase) { a++ }
 											}
-										}
-										trigger.source.addSkill("ffjinghuan_damage")
-										trigger.source.markAuto("ffjinghuan_damage", 2)*/
-									else if (result.control == "选项二") {
-										await player.drawTo(player.maxHp)
-										//trigger.source.addSkill("ffjinghuan_damage")
-										//trigger.source.markAuto("ffjinghuan_damage", 3)
-									} else if (result.control == "选项三") {
-										player.logSkill("ffsimayiaudio", player, null, null);									
-										for (let i = 0; i < cards.length; i++) {
-											if(player.hasUseTarget(cards[i], true, false)){
-												await player.gain(cards[i])
-												player.removeGaintag("eternal_伏跖", cards[i]);
-												await player.chooseUseTarget(cards[i], true, false)
+											trigger.source.addSkill("ffjinghuan_damage")
+											trigger.source.markAuto("ffjinghuan_damage", 2)*/
+										else if (result.control == "选项二") {
+											await player.drawTo(player.maxHp)
+											//trigger.source.addSkill("ffjinghuan_damage")
+											//trigger.source.markAuto("ffjinghuan_damage", 3)
+										} else if (result.control == "选项三") {
+											player.logSkill("ffsimayiaudio", player, null, null);									
+											for (let i = 0; i < cards.length; i++) {
+												if(player.hasUseTarget(cards[i], true, false)){
+													await player.gain(cards[i])
+													player.removeGaintag("eternal_伏跖", cards[i]);
+													await player.chooseUseTarget(cards[i], true, false)
+												}
 											}
+											//trigger.source.addSkill("ffjinghuan_damage")
+											//trigger.source.markAuto("ffjinghuan_damage", 4)
 										}
-										//trigger.source.addSkill("ffjinghuan_damage")
-										//trigger.source.markAuto("ffjinghuan_damage", 4)
-									}
+									};
 								},
 								/*subSkill: {
 									"damage": {
@@ -11616,6 +11566,7 @@ export default function () {
 							},
 							ffsanku: {
 								forced: true,
+								locked: true,
 								audio: "ext:重塑系列削弱版/audio:4",
 								trigger: {
 									player: ["loseBegin", "gainAfter"],
@@ -11625,7 +11576,6 @@ export default function () {
 									if (event.name != "phase") {
 										const cards = event.cards;
 										if (!cards.length) {
-											console.log("1")
 											return false;
 										}
 										const prev = player.getCards("h").removeArray(cards);
@@ -11727,6 +11677,7 @@ export default function () {
 								audio: "ext:重塑系列削弱版/audio:2",
 								group:"ffjiemu_ct",
 								forced:true,
+								locked: true,
 								filter(event,player){
 									if(event.name == "phase"){
 										return player.countCards("he") > 0
@@ -11823,6 +11774,7 @@ export default function () {
 								},
 								audio: "ext:重塑系列削弱版/audio:2",
 								forced:true,
+								locked: true,
 								async content(event, trigger, player) {
              					    var cards3 = player.getExpansions("ffjiemu")
 									if(cards3.length > 0){
@@ -12274,6 +12226,7 @@ export default function () {
 									global: "phaseBefore",
 								},
 								forced:true,
+								locked: true,
 								filter(event,player){
 									if (event.name != "phase") {
 										if(player.countCards("h",card => card.hasGaintag("神师")) > 0){
