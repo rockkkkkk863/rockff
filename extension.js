@@ -859,7 +859,7 @@ export default function () {
 							ffjinzhigai_info:"锁定技，当你受到牌的伤害时，你无法再以同点数的牌作为转化底牌，然后选择一项：1.防止此伤害。2.获得所有不因使用而进入中央区的牌。",
 							ff_zhouqungai:"周群",
 							ffshizhenggai:"识征",
-							ffshizhenggai_info:"你可将一种弃牌堆内缺失花色的牌当作【随机应变】使用。",
+							ffshizhenggai_info:"你可将一种中央区内缺失花色的牌当作【随机应变】使用。",
 							ffshizhenggai_spade:"♠️",
 							ffshizhenggai_club:"♣️",
 							ffshizhenggai_heart:"♥️",
@@ -938,7 +938,8 @@ export default function () {
 							ffxunyegai: "寻野",
 							ffxunyegai_info: "出牌阶段每种牌数限一次，你可以弃置X张牌并将手牌数调整至全场第X少。",
 							ffdanqigai: "啖妻",
-							ffdanqigai_info: "韵律技，每轮每个牌名限一次，你可以分配牌堆顶的牌至其他角色并视为使用平：非伤害牌；仄：伤害牌。转韵：手牌数唯一最多的角色变化。",	
+							//ffdanqigai_info: "韵律技，每轮每个牌名限一次，你可以分配牌堆顶的牌至其他角色并视为使用平：非伤害牌；仄：伤害牌。转韵：手牌数唯一最多的角色变化。",
+							ffdanqigai_info: "你可以将一张牌当亮出弃牌堆中伤害牌的【五谷丰登】使用。",	
 							ff_mengchangjun: "孟尝君",
 							ffgoudao: "狗盗",
 							ffgoudao_info: "你可以将一张牌当弃牌堆顶的牌使用，然后重置你武将牌上的一个技能。",
@@ -11300,7 +11301,6 @@ export default function () {
 								audio: "ext:重塑系列削弱版/audio:2",
 								selectCard() {
 									var allCounts = game.players
-									.filter(function(p) { return p != _status.event.player; })
 									.map(function (p) {
 										return p.countCards("h");
 									});
@@ -11324,7 +11324,7 @@ export default function () {
 									player.markAuto("ffxunyegai", event.cards.length)
 									await player.discard(event.cards)
 									var allCounts = game.players
-									.filter(function(p) { return p != player; })
+									//.filter(function(p) { return p != player; })
 									.map(function (p) {
 										return p.countCards("h");
 									});
@@ -11352,9 +11352,11 @@ export default function () {
 									}									
 								}
 							},
-							ffdanqigai: {
+							/*ffdanqigai: {
 								enable: ["chooseToUse"],
 								round: 1,
+								log:false,
+								delay:false,
 								group: "ffdanqigai_mark",
 								zhuanhuanji: true,
 								mark: true,
@@ -11435,7 +11437,6 @@ export default function () {
 													await result.targets[0].gain(card)
 												}
 											},
-											audio:"ffdanqigai",
 											filterCard: () => false,
 											selectCard: -1,
 											popname: true,
@@ -11472,6 +11473,46 @@ export default function () {
 										}
 									},
 								},
+							},*/
+							ffdanqigai:{
+								enable: ["chooseToUse"],
+								audio: "ext:重塑系列削弱版/audio:2",
+								group:"ffdanqigai_effect",
+								onChooseToUse(event) {
+									if (!game.online && !event.ffdanqigai) {
+										const cards = Array.from(ui.discardPile.childNodes).slice(0);
+										event.set("ffdanqigai_cards", cards);
+									}
+								},										
+								filter(event,player){
+									const cards = event.ffdanqigai_cards;
+									const targets = game.players.sortBySeat().slice();
+									return cards.filter(card => get.tag(card, 'damage')).length >= targets.length
+								},
+								position: "hes",
+								selectCard: 1,
+								filterCard: () => true,
+								viewAs: {
+									name: "wugu"
+								},
+								subSkill:{
+									effect:{
+										trigger: {
+											player: "wuguContentBeforeBefore",
+										},
+										filter(event, player) {
+											return event.skill == "ffdanqigai"
+										},
+										forced:true,
+										popup:false,										
+										async content(event, trigger, player) {
+											const cards = Array.from(ui.discardPile.childNodes).slice(0);
+											const cardsx = cards.filter(card => get.tag(card, 'damage'))
+											trigger.card.storage ??= {};
+											trigger.card.storage.fixedShownCards = cardsx.randomGets(trigger.targets.length);
+										},
+									}
+								}								
 							},
 							ffgoudao: {
 								group: "ffgoudao_re",
@@ -12494,6 +12535,7 @@ export default function () {
 						"ffsimayigai",
 						"fflvmenggai",
 						"ff_wangyigai",
+						"ff_liuan_gai",
 					]
 				},
 			];
