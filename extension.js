@@ -279,7 +279,7 @@ export default function () {
 								sex: 'male',
 								group: 'qun',
 								hp: 3,
-								skills: ['ffchenghegai', 'clanxumin'],
+								skills: ['ffchenghegai','ffliuju','clanxumin'],
 								img: "extension/重塑系列削弱版/pic/ffhanshaogai.jpg",
 							},
 							ff_luxungai: {
@@ -638,9 +638,9 @@ export default function () {
 							ffkuangbinggai_info: "转换技，出牌阶段每名角色限一次，你可以选择一名①手牌数等于体力值的角色②手牌数不等于体力值的角色，然后你弃置一张牌并与其交换体力值或手牌。",
 							ffjiaxugai: "贾诩",
 							ffluanchenggai: "乱城",
-							ffluanchenggai_info: "限定技，大于1的伤害结算后，你可以失去此技能并可以令一名其他角色获得此技能,然后你使用一张牌(此牌不可被响应)，。",
+							ffluanchenggai_info: "限定技，大于1的伤害结算后，你可以不可响应的使用一张牌，然后你可以将此技能转移至一名其他角色并重置此技能。",
 							fffujigai: "复计",
-							fffujigai_info: "转换技，锁定技，你可以将一张牌当①【酒】使用；②【杀】使用。然后你可以令一名其他角色获得此技能所在状态的效果直到你下回合开始。",
+							fffujigai_info: "你可以将一张牌当【酒】或【杀】使用。然后你可以令一名其他角色获得一次相同牌名的【复计】。(次数可叠加)",
 							fffujigai_jiu: "复计-酒",
 							fffujigai_sha: "复计-杀",
 							ffxuyougai: "许攸",
@@ -703,7 +703,7 @@ export default function () {
 							ffbujigai_info: "出牌阶段限两次，你可以将一半手牌(向上取整)当【决斗】使用并失去一点体力，若对目标造成了伤害，则你可以依次使用转化底牌。",
 							ff_yangzhengai: "杨震",
 							ffsizhigai: "四知",
-							ffsizhigai_info: "每轮每项限一次，你可以将手牌数调整至4/3/2/1以视为使用杀/闪/桃/酒。",
+							ffsizhigai_info: "每轮每项限一次，你可以将手牌数调整至4/3/2/1以视为使用【杀】/【闪】/【酒】/【桃】。",
 							ffsizhigai_sha: "杀",
 							ffsizhigai_shan: "闪",
 							ffsizhigai_tao: "桃",
@@ -748,7 +748,9 @@ export default function () {
 							w_changyinggai_info: '锁定技，你使用本回合使用第x张牌后，你发动“瞰鳞”的第x项。',
 							ff_hanshaogai: "韩韶",
 							ffchenghegai: "成和",
-							ffchenghegai_info: "转换技，限定技，你使用非基本牌时，你可以将之改为①【洞烛先机】②【顺手牵羊】。然后你重置你武将牌上的前X个技能。(X为满足的项数：1.其手牌数变化2.场上牌数变化3.你区域内的牌数变化)",
+							ffchenghegai_info: "转换技，限定技，你使用非基本牌时，你可以将之改为①【洞烛先机】②【顺手牵羊】。",
+							ffliuju:"留驹",
+							ffliuju_info:"每回合限一次，出牌阶段或当你受到伤害后，你可以摸X张牌并重置你武将牌上的前X个技能，如果X大于1则你回复1点体力。(X为你满足的项数且至少为1：1.残躯；2.手牌数最少；3.手牌数最多；4.区域内牌数=3)",
 							ff_luxungai: "陆逊",
 							ffjieyigai: "解衣",
 							ffjieyigai_info: "转换技，①你可以记录手牌数以视为使用【无懈可击】②你可以将手牌数调整至记录值以视为使用你使用的上一张牌。",
@@ -897,7 +899,7 @@ export default function () {
 							fflunxionggai:"论雄",
 							fflunxionggai_info:"转换技，出牌阶段限一次，你可以选择一名其他角色，然后：阳：交给其至少X张牌；阴：令其交给你至少X张牌。然后若你或该角色没有黑色手牌，此技能视为未发动过。(X为此技能本回合发动次数)",
 							ffjingleigai:"惊雷",
-							ffjingleigai_info:"锁定技，当你获得黑桃/红桃牌时，你将手牌调整至不为全场最少/最多。",
+							ffjingleigai_info:"锁定技，当你获得黑桃或红桃牌时，你进行一次【闪电】判定。",
 							ff_ruanyu_gai:"阮瑀",
 							ffxingzuogai:"兴作",
 							ffxingzuogai_info:"转换技，每回合限三次，你的最后一张①黑色手牌；②红色手牌可当作任意即时牌使用。",
@@ -978,7 +980,7 @@ export default function () {
 							ffhuoniu_info:"锁定技，你使用【火杀】无次数限制；你可以使用并移出弃牌堆中的火属性伤害牌；一名角色受到火属性伤害后，你摸一张牌。",
 							ff_zhaoshe:"赵奢",
 							ffxialu:"狭路",
-							ffxialu_info:"一名角色的出牌阶段结束时，若本阶段仅包含你在内的两名角色成为过牌的目标，你可以摸一张牌并执行一个出牌阶段。",
+							ffxialu_info:"一名角色的出牌阶段结束时，若本阶段仅包含你在内的两名角色成为过牌的目标，你可以与其各摸一张牌，然后你执行一个额外的出牌阶段。",
 							ffbingong:"秉公",
 							ffbingong_info:"出牌阶段限一次，你可以令一名其他角色交给你任意张牌。然后若其手牌数不小于你，其交给你的牌均视为【杀】。",																																																																																																																																		
 						},				
@@ -2312,12 +2314,17 @@ export default function () {
 								},
 								audio: ["dcsbrushi", "dcsbrushi2"],
 								filter(event, player) {
-									return event.num > 1 && player.countCards("h") > 0 && event.ffluanchenggai != true
-										&& player.hasCard(card => {
-											return player.hasUseTarget(card, true, true);
-										})
+									return event.num > 1 && player.countCards("hes") > 0 && event.ffluanchenggai != true
 								},
 								async content(event, trigger, player) {
+									player.awakenSkill("ffluanchenggai");
+									player.addSkill("ffluanchenggai_qiang");
+									await player.chooseToUse({
+										selectCard: 1,
+										prompt: "使用一张手牌",
+										addCount: false,
+									});
+									player.removeSkill("ffluanchenggai_qiang");									
 									var result = await player.chooseTarget()
 										.set("filterTarget", function (card, player, target) {
 											return player != target && !target.hasSkill("ffluanchenggai")
@@ -2331,13 +2338,6 @@ export default function () {
 										trigger.ffluanchenggai = true;
 									}
 									player.removeSkill("ffluanchenggai");
-									player.addSkill("ffluanchenggai_qiang");
-									player.chooseToUse({
-										selectCard: 1,
-										prompt: "使用一张手牌",
-										forced: true
-									});
-									player.removeSkill("ffluanchenggai_qiang");
 								},
 								subSkill: {
 									"qiang": {
@@ -2352,6 +2352,11 @@ export default function () {
 												})
 											);
 										},
+										mod: {
+											cardUsable(card, player) {
+												return Infinity;
+											},
+										},
 									},
 								},
 							},
@@ -2360,51 +2365,40 @@ export default function () {
 									player: "useCard",
 								},
 								audio: ["dcsbsushen", "dcsbsushen2"],
-								group: ["fffujigai_mark", "fffujigai_mark2"],
-								zhuanhuanji: true,
-								mark: true,
+								group: ["fffujigai_sha","fffujigai_jiu"],
 								forced: true,
-								marktext: "☯",
-								intro: {
-									content: function (storage, player) {
-										var str = "转换技。你可以将一张牌当";
-										if (storage) return str + "【酒】使用";
-										return str + "【杀】使用";
-									},
-								},
 								filter(event, player) {
 									return event.skill == "fffujigai_jiu" || event.skill == "fffujigai_sha"
 								},
 								async content(event, trigger, player) {
-									player.changeZhuanhuanji("fffujigai");
-									if (!player.storage.fffujigai) {
-										player.removeSkill("fffujigai_sha")
-										player.addSkill("fffujigai_jiu");
+									if(trigger.skill == "fffujigai_sha"){										
 										var result = await player.chooseTarget()
 											.set("filterTarget", function (card, player, target) {
-												return player != target && !target.hasSkill("fffujigai_sha")
+												return player != target
 											})
 											.set("selectTarget", 1)
-											.set("prompt", "令一名其他角色获得复计【杀】效果")
+											.set("prompt", "令一名其他角色获得一次复计转化【杀】效果")
 											.forResult();
 										if (result.bool) {
 											result.targets[0].addSkill("fffujigai_sha");
+											result.targets[0].addMark("fffujigai_sha",1);
 										}
-									} else {
-										player.removeSkill("fffujigai_jiu")
-										player.addSkill("fffujigai_sha");
+									};
+									if(trigger.skill == "fffujigai_jiu"){
 										var result = await player.chooseTarget()
 											.set("filterTarget", function (card, player, target) {
-												return player != target && !target.hasSkill("fffujigai_jiu")
+												return player != target
 											})
 											.set("selectTarget", 1)
-											.set("prompt", "令一名其他角色获得复计【酒】效果")
+											.set("prompt", "令一名其他角色获得一次复计转化【酒】效果")
 											.forResult();
 										if (result.bool) {
 											result.targets[0].addSkill("fffujigai_jiu");
+											result.targets[0].addMark("fffujigai_jiu",1);
 										}
-									}
+									};
 								},
+								"_priority": 1,
 								subSkill: {
 									"jiu": {
 										audio: "dcsbfumou",
@@ -2416,6 +2410,17 @@ export default function () {
 										},
 										viewAs: {
 											name: "jiu"
+										},
+										mark: true,
+										intro: {
+											content: "剩余可转化【酒】次数",
+										},										
+										onremove:true,
+										async precontent(event, trigger, player) {
+											if(player.getName() != "贾诩"){
+												player.removeMark("fffujigai_jiu",1)
+												if(player.countMark("fffujigai_jiu") == 0){player.removeSkill("fffujigai_jiu")}
+											}
 										},
 									},
 									"sha": {
@@ -2429,31 +2434,17 @@ export default function () {
 										viewAs: {
 											name: "sha"
 										},
-									},
-									"mark": {
-										trigger: {
-											global: "gameStart",
-										},
-										forced: true,
-										content() {
-											player.addSkill("fffujigai_jiu");
-										}
-									},
-									"mark2": {
-										trigger: {
-											player: "phaseBegin",
-										},
-										forced: true,
-										async content(event, trigger, player) {
-											const targets = game.players.sortBySeat().slice();
-											for (let target of targets) {
-												if (target == player) {
-													continue;
-												}
-												await target.removeSkill("fffujigai_jiu")
-												await target.removeSkill("fffujigai_sha")
+										mark: true,
+										intro: {
+											content: "剩余可转化【杀】次数",
+										},												
+										onremove:true,
+										async precontent(event, trigger, player) {
+											if(player.getName() != "贾诩"){
+												player.removeMark("fffujigai_sha",1)
+												if(player.countMark("fffujigai_sha") == 0){player.removeSkill("fffujigai_sha")}
 											}
-										},
+										},										
 									},
 								},
 							},
@@ -4304,20 +4295,20 @@ export default function () {
 											await player.drawTo(3)
 										}
 										player.removeSkill("ffsizhigai_shan")
-									} else if (trigger.skill == "ffsizhigai_tao") {
+									} else if (trigger.skill == "ffsizhigai_jiu") {
 										if (player.countCards("h") > 2) {
 											await player.chooseToDiscard(player.countCards("h") - 2, true).forResult()
 										} else if (player.countCards("h") < 2) {
 											await player.drawTo(2)
 										}
-										player.removeSkill("ffsizhigai_tao")
-									} else if (trigger.skill == "ffsizhigai_jiu") {
+										player.removeSkill("ffsizhigai_jiu")
+									} else if (trigger.skill == "ffsizhigai_tao") {
 										if (player.countCards("h") > 1) {
 											await player.chooseToDiscard(player.countCards("h") - 1, true).forResult()
 										} else if (player.countCards("h") < 1) {
 											await player.drawTo(1)
 										}
-										player.removeSkill("ffsizhigai_jiu")
+										player.removeSkill("ffsizhigai_tao")
 									}
 								},
 								subSkill: {
@@ -4345,7 +4336,7 @@ export default function () {
 									},
 									"tao": {
 										filter(event,player){
-											return player.countCards("h") != 2
+											return player.countCards("h") != 1
 										},
 										enable: "chooseToUse",
 										filterCard: () => false,
@@ -4356,7 +4347,7 @@ export default function () {
 									},
 									"jiu": {
 										filter(event,player){
-											return player.countCards("h") != 1
+											return player.countCards("h") != 2
 										},
 										enable: "chooseToUse",
 										filterCard: () => false,
@@ -4408,20 +4399,20 @@ export default function () {
 										} else if (result.targets[0].countCards("h") < 3) {
 											await result.targets[0].drawTo(3)
 										}
-									} else if (get.name(trigger.card) == "tao") {
+									} else if (get.name(trigger.card) == "jiu") {
 										if (result.targets[0].countCards("h") > 2) {
 											await result.targets[0].chooseToDiscard(result.targets[0].countCards("h") - 2, true).forResult()
 										} else if (result.targets[0].countCards("h") < 2) {
 											await result.targets[0].drawTo(2)
 										}
-										await result.targets[0].chooseUseTarget({ name: "tao" }, { isCard: false }, false, false);
-									} else if (get.name(trigger.card) == "jiu") {
+										await result.targets[0].chooseUseTarget({ name: "jiu" }, { isCard: false }, false, false);
+									} else if (get.name(trigger.card) == "tao") {
 										if (result.targets[0].countCards("h") > 1) {
 											await result.targets[0].chooseToDiscard(result.targets[0].countCards("h") - 1, true).forResult()
 										} else if (result.targets[0].countCards("h") < 1) {
 											await result.targets[0].drawTo(1)
 										}
-										await result.targets[0].chooseUseTarget({ name: "jiu" }, { isCard: false }, false, false);
+										await result.targets[0].chooseUseTarget({ name: "tao" }, { isCard: false }, false, false);
 									}
 								},
 							},
@@ -5365,15 +5356,17 @@ export default function () {
 								trigger: {
 									player: "useCardBefore"
 								},
+								zhuanhuanji: "number",
 								audio: "clanfangzhen",
-								group: ["ffchenghegai_1", "ffchenghegai_mark"],
+								limited: true,
 								zhuanhuanji: true,
 								mark: true,
 								marktext: "☯",
 								intro: {
+									markcount: () => 0,
 									content: function (storage, player) {
-										var str = "转换技，限定技，一名角色使用非基本牌时，你可以将之改为";
-										if (storage) {
+										var str = "限定技，转换技，你使用非基本牌时，你可以将之改为";
+										if (!storage) {
 											return str + "【洞烛先机】。";
 										} else {
 											return str + "【顺手牵羊】。";
@@ -5384,47 +5377,61 @@ export default function () {
 									if (player.storage.ffchenghegai && !player.hasUseTarget({ name: 'shunshou' })) {
 										return false
 									}
-									return event.targets.length > 0 && event.getParent(2).name != "ffchenghegai" && event.getParent(1).name != "ffchenghegai" && get.type(event.card) != "basic" && player.countMark("ffchenghegai_mark") == 0
+									return event.targets.length > 0 && event.getParent(2).name != "ffchenghegai" && event.getParent(1).name != "ffchenghegai" && get.type(event.card) != "basic"
 								},
 								async content(event, trigger, player) {
-									let count1 = trigger.player.countCards("h")
-									const targets = game.players.sortBySeat().slice();
-									let count2 = 0
-									for (let target of targets) {
-										count2 += target.countCards("ej")
-									}
-									let count3 = player.countCards("hesj")
-									player.setMark("ffchenghegai_1", 0)
+									player.changeZhuanhuanji("ffchenghegai");
 									trigger.cancel();
-									if (!player.storage.ffchenghegai) {
+									if (player.storage.ffchenghegai) {
 										await player.chooseUseTarget(trigger.cards, { name: "dongzhuxianji" }, true, false)
-										player.addMark("ffchenghegai_mark", 1)
-										player.changeZhuanhuanji("ffchenghegai");
+										player.setMark("ffliuju",1)
 									} else {
 										await player.chooseUseTarget(trigger.cards, { name: "shunshou" }, true, false)
-										player.addMark("ffchenghegai_mark", 1)
+										player.setMark("ffliuju",0)
+									}
+									player.awakenSkill("ffchenghegai",true);
+								},
+							},
+							ffliuju:{
+								trigger:{
+									player: "damageAfter",
+								},
+								audio: "clanliuju",
+								enable: "phaseUse",
+								usable:1,
+								async content(event, trigger, player) {
+									var count = 0;
+									if(player.isMinHandcard()){
+										count++;
+									};
+									if(player.isMaxHandcard()){
+										count++;
+									};
+									if(player.countCards("hej") == 3){
+										count++;
+									};
+									if(player.hp == 1){
+										count++;
+									};
+									var skills = player.getSkills(null, false, false).filter(skill => {
+										let info = get.info(skill);
+										if (!info || info.charlotte || get.skillInfoTranslation(skill, player).length == 0) {
+											return false;
+										}
+										return true;
+									});
+									if (count == 0) { count = 1 };
+									player.draw(count);
+									skills = skills.slice(0, count);
+									for(const skill of skills){
+										player.refreshSkill(skill)
+									}
+									if(player.countMark("ffliuju") == 1){
 										player.changeZhuanhuanji("ffchenghegai");
 									}
-									if (trigger.player.countCards("h") != count1) {
-										player.addMark("ffchenghegai_1", 1)
-									}
-									const targets2 = game.players.sortBySeat().slice();
-									let count4 = 0
-									for (let target of targets2) {
-										count4 += target.countCards("ej")
-									}
-									if (count2 != count4) {
-										player.addMark("ffchenghegai_1", 1)
-									}
-									if (player.countCards("hesj") != count3) {
-										player.addMark("ffchenghegai_1", 1)
-									}
-									if (player.countMark("ffchenghegai_1") == 1) {
-										player.setMark("ffchenghegai_mark", 0)
-									} else if (player.countMark("ffchenghegai_1") > 1) {
-										player.setMark("ffchenghegai_mark", 0)
-										player.restoreSkill("clanxumin");
-									}
+									if(count > 1){
+										await player.recover()
+									}									
 								},
 							},
 							ffjieyigai: {
@@ -5918,7 +5925,8 @@ export default function () {
 									source: "damageBegin",
 								},
 								filter(event, player) {
-									return player.countMark("ffjinaogai_mark") == 0 || event.num >= event.player.hp
+									var a = event.player.hujia + event.player.hp
+									return player.countMark("ffjinaogai_mark") == 0 || event.num >= a
 								},
 								forced: true,
 								audio: "olsbyushi",
@@ -5935,7 +5943,8 @@ export default function () {
 										}
 										player.draw(a)
 									}
-									if (trigger.num >= trigger.player.hp) {
+									var a = trigger.player.hujia + trigger.player.hp
+									if (trigger.num >= a) {
 										var stat = player.getStat().skill
 										delete stat.ffjucuigai_viewAs
 										player.restoreSkill("ffjinmiegai");
@@ -9905,8 +9914,22 @@ export default function () {
 								selectTarget: 1,
 								async content(event, trigger, player) {
 									await player.give(player.getCards("h"), event.targets[0])
+									var target = event.targets[0]
 									var cards = event.targets[0].getCards("h")
-									var result = await player
+									const result = await player.choosePlayerCard({
+										target,
+										selectCard:1,
+										position: "h",
+										visible: true,
+										prompt: "联刘：是否使用其中一张牌？",
+										filterButton: (button) => get.player().hasUseTarget(button.link),
+										ai: (button) => get.player().getUseValue(button.link)
+									}).forResult();
+									if (result.bool) {
+										const card = result.links[0];
+										await player.chooseUseTarget(card,true,false)
+									};
+									/*var result = await player
 										.chooseButton(["联刘：是否使用其中一张牌？", cards])
 										.set("filterButton", button => {
 											var card = button.link;
@@ -9924,7 +9947,7 @@ export default function () {
 										nature: get.nature(card, get.owner(card)),
 										cards: [card],
 									};
-									var next = player.chooseUseTarget(cardx, [card], true, false);
+									var next = player.chooseUseTarget(cardx, [card], true, false);*/
 								}
 							},
 							fftaojingai: {
@@ -10164,18 +10187,10 @@ export default function () {
 								forced: true,
 								locked: true,
 								filter(event, plyaer) {
-									return event.cards.some(card => get.suit(card) == "heart" || get.suit(card) == "spade")
+									return event.cards.some(card => get.suit(card) == "spade" || get.suit(card) == "heart")
 								},
 								async content(event, trigger, player) {
-									if (trigger.cards.some(card => get.suit(card) == "spade") && player.isMinHandcard()) {
-										while (player.isMinHandcard()) {
-											await player.draw()
-										}
-									} else if (trigger.cards.some(card => get.suit(card) == "heart") && player.isMaxHandcard()) {
-										while (player.isMaxHandcard()) {
-											await player.chooseToDiscard("h", true)
-										}
-									}
+									await player.executeDelayCardEffect("shandian")
 								}
 							},
 							ffxingzuogai: {
@@ -12438,8 +12453,10 @@ export default function () {
 									return count == 2 && player.getStorage("ffxialu").includes(player)
 								},
 								async content(event, trigger, player) {
+									var tar = player.getStorage("ffxialu").filter(p => p != player)
 									player.setStorage("ffxialu",null)
 									await player.draw(1)
+									await tar[0].draw(1)
 									await player["phaseUse"]()
 								},
 								"_priority":1,
@@ -12593,6 +12610,9 @@ export default function () {
 						"ff_xuyanzhangmigai",
 						"ff_lujigai",
 						"ff_lusu_gai",
+						"ff_hanshaogai",
+						"ffjiaxugai",
+						"ff_sp_liubei_gai",
 					]
 				},
 			];
