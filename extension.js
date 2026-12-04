@@ -202,7 +202,8 @@ export default function () {
 								sex: "female",
 								group: "qun",
 								hp: 3,
-								skills: ["fftianzhaogai", "ffyaohuogai"],
+								skills: ["fftianzhaogai", "ffyaohuogai","fffengshan"],
+								isZhugong: true,								
 								img: "extension/重塑系列削弱版/pic/ffbeimihugai.jpg",
 							},
 							ff_yujigai: {
@@ -685,9 +686,11 @@ export default function () {
 							ffzhangqiugai_info: "每名角色限一次，其可以将手牌与牌堆顶三张牌交换，视为对你使用一张【桃】或【杀】。",
 							ff_beimihugai: "卑弥呼",
 							ffyaohuogai: "妖惑",
-							ffyaohuogai_info: "当一名角色使用牌指定目标时，你可以移去一张蓄谋牌，然后你摸一张牌且该牌视为移去的牌结算。（目标不变）",
+							ffyaohuogai_info: "当一名角色使用牌指定目标时，你可以移去一张蓄谋牌，然后该牌视为移去的牌结算且目标不变。",
 							fftianzhaogai: "天照",
-							fftianzhaogai_info: "准备阶段或当你受到伤害后，你可以重铸任意张牌，然后选择一项1.用重铸的牌蓄谋2.将你的蓄谋牌与牌堆顶等量张牌交换。",
+							fftianzhaogai_info: "结束阶段或当你受到伤害后，你可以重铸任意张牌，然后选择一项1.用重铸的牌蓄谋2.用牌堆顶重铸牌数张牌蓄谋3.用手牌交换蓄谋牌。",
+							fffengshan:"封禅",
+							fffengshan_info:"主公技，锁定技，其他群势力角色的结束阶段，其对你蓄谋一张牌。",
 							ff_pangtonggai: "庞统",
 							ffhongtugai: "鸿图",
 							ffhongtugai_info: "出牌阶段各限一次，你可令一名角色将序号张牌当1.[树上开花]2.[笑里藏刀]3.[兵临城下]使用。若不为你，你可依次使用转化底牌。",
@@ -3722,7 +3725,7 @@ export default function () {
 							fftianzhaogai: {
 								audio: "ext:重塑系列削弱版/audio:2",
 								trigger: {
-									player: ["damageEnd", "phaseZhunbeiBegin"],
+									player: ["damageEnd","phaseJieshuBegin"],
 								},
 								filter(event, player) {
 									return player.countCards("he") > 0 && !player.isDisabledJudge();
@@ -3731,14 +3734,15 @@ export default function () {
 									var result = await player.chooseCard({
 										position: "he",
 										selectCard: [1, Infinity],
+										forced:true,
 										prompt: "天照：重铸任意张牌"
 									}).forResult()
 									await player.recast(result.cards);
-									const choices = ['选项一', '选项二'];
-									const choiceList = ["用重铸牌蓄谋", "将蓄谋牌与牌堆顶等量张牌交换"];
+									const choices = ['选项一', '选项二', '选项三'];
+									const choiceList = ["用重铸牌蓄谋", "用牌堆顶重铸牌数张牌蓄谋","将手牌与蓄谋牌交换"];
 									if (player.countCards("j", card => get.name(card) == "xumou_jsrg") == 0) {
-										choiceList[1] = '<span style="opacity:0.5">' + choiceList[1] + "</span>";
-										choices.remove("选项二");
+										choiceList[2] = '<span style="opacity:0.5">' + choiceList[1] + "</span>";
+										choices.remove("选项三");
 									};
 									var result2 = await player
 										.chooseControl()
@@ -3749,12 +3753,21 @@ export default function () {
 										for (var j = 0; j < result.cards.length; j++) {
 											await player.addJudge({ name: "xumou_jsrg" }, result.cards[j]);
 										}
-									} else if (result2.control == "选项二") {
+									}else if(result2.control == "选项二"){
+										for (var j = 0; j < result.cards.length; j++) {
+											await player.addJudge({ name: "xumou_jsrg" }, get.cards());
+										}										 
+									}else if (result2.control == "选项三") {
 										const cards3 = player.getCards("j", card => get.name(card) == "xumou_jsrg");
-										const cards4 = [];
+										const cards2 = player.getCards("h");
+										for (var j = 0; j < cards2.length; j++) {
+											await player.addJudge({ name: "xumou_jsrg" }, cards2[j]);
+										};
+										await player.gain(cards3)										
+										/*const cards4 = [];
 										const lose_list = [];
 										lose_list.push([player, cards3]);
-										for (var j = 0; j < cards3.length; j++) {
+										for (var j = 0; j < result.cards.length; j++) {
 											await player.addJudge({ name: "xumou_jsrg" }, get.cards());
 										}
 										await game
@@ -3797,7 +3810,7 @@ export default function () {
 													ui.cardPile.insertBefore(card, ui.cardPile.firstChild);
 												}
 											}
-										}
+										}*/
 									}
 								},
 							},
@@ -3810,20 +3823,11 @@ export default function () {
 									return event.targets.length > 0 && event.getParent(2).name != "ffyaohuogai" && event.getParent(1).name != "ffyaohuogai" &&
 										player.countCards("j", card => {
 											const cards = card[card.cardSymbol].cards;
-											if (!event.targets.includes(event.player)) {
-												return (card.viewAs || card.name) == "xumou_jsrg" &&
-													(get.type(cards[0]) == "basic" || get.type(cards[0]) == "trick") &&
-													get.name(cards[0]) != "shan" && get.name(cards[0]) != "wuxie" &&
-													get.name(cards[0]) != "jiedao";
-											} else {
-												return (card.viewAs || card.name) == "xumou_jsrg" &&
-													(get.type(cards[0]) == "basic" || get.type(cards[0]) == "trick") &&
-													get.name(cards[0]) != "shan" && get.name(cards[0]) != "wuxie" &&
-													get.name(cards[0]) != "wanjian" && get.name(cards[0]) != "juedou" &&
-													get.name(cards[0]) != "sha" && get.name(cards[0]) != "shunshou" &&
-													get.name(cards[0]) != "guohe" && get.name(cards[0]) != "nanman" &&
-													get.name(cards[0]) != "jiedao";
-											}
+											for(const target of event.targets){
+												if(get.name(cards[0]) == "wuzhong" || (get.name(cards[0]) == "tao" && target.hp != target.maxHp) || get.name(cards[0]) == "jiu"){break}
+												if(!event.player.canUse(cards[0], target, false, false)){return false}
+											};
+											return (card.viewAs || card.name) == "xumou_jsrg" && (get.type(cards[0]) == "basic" || get.type(cards[0]) == "trick")
 										}) > 0
 								},
 								async content(event, trigger, player) {
@@ -3836,20 +3840,11 @@ export default function () {
 												"妖惑：移去区域里的一张蓄谋牌",
 												player.getCards("j", card => {
 													const cards = card[card.cardSymbol].cards;
-													if (!trigger.targets.includes(trigger.player)) {
-														return (card.viewAs || card.name) == "xumou_jsrg" &&
-															(get.type(cards[0]) == "basic" || get.type(cards[0]) == "trick") &&
-															get.name(cards[0]) != "shan" && get.name(cards[0]) != "wuxie" &&
-															get.name(cards[0]) != "jiedao";
-													} else {
-														return (card.viewAs || card.name) == "xumou_jsrg" &&
-															(get.type(cards[0]) == "basic" || get.type(cards[0]) == "trick") &&
-															get.name(cards[0]) != "shan" && get.name(cards[0]) != "wuxie" &&
-															get.name(cards[0]) != "wanjian" && get.name(cards[0]) != "juedou" &&
-															get.name(cards[0]) != "sha" && get.name(cards[0]) != "shunshou" &&
-															get.name(cards[0]) != "guohe" && get.name(cards[0]) != "nanman" &&
-															get.name(cards[0]) != "jiedao";
-													}
+													for(const target of trigger.targets){
+														if(get.name(cards[0]) == "wuzhong" || (get.name(cards[0]) == "tao" && target.hp != target.maxHp) || get.name(cards[0]) == "jiu"){break}
+														if(!trigger.player.canUse(cards[0], target, false, false)){return false}
+													};
+													return (card.viewAs || card.name) == "xumou_jsrg" && (get.type(cards[0]) == "basic" || get.type(cards[0]) == "trick")
 												}),
 											],
 											true
@@ -3861,10 +3856,24 @@ export default function () {
 										await player.discard(links);
 										const card = links[0];
 										const cards = card[card.cardSymbol].cards
-										player.draw();
 										trigger.cancel();
 										trigger.player.useCard(trigger.cards, { name: get.name(cards[0]) }, trigger.targets, true, false)
 									}
+								},
+							},
+							fffengshan:{
+								zhuSkill: true,
+								trigger: {
+									global:"phaseJieshuBegin",
+								},
+								audio: "baijia",
+								forced:true,
+								filter(event,player){
+									return event.player != player && event.player.group == "qun" && event.player.countCards("h") > 0;
+								},
+								async content(event, trigger, player) {
+									var result = await trigger.player.chooseCard("h",true).set("prompt", "封禅：请对卑弥呼蓄谋一张牌").forResult();
+									await player.addJudge({ name: "xumou_jsrg" }, result.cards[0]);
 								},
 							},
 							ffhongtugai: {
@@ -12613,6 +12622,7 @@ export default function () {
 						"ff_hanshaogai",
 						"ffjiaxugai",
 						"ff_sp_liubei_gai",
+						"ff_beimihugai",
 					]
 				},
 			];
