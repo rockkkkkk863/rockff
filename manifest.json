@@ -1,6 +1,6 @@
 {
   "version": "v1.1.9",
-  "update": "v1.1.9重做武将王异、吕蒙、鲁肃、陆绩、许宴张弥、韩韶，加强贾诩，削弱刘备，调整卑弥呼",
+  "update": "v1.1.9重做武将王异、吕蒙、鲁肃、陆绩、许宴张弥、韩韶，增强贾诩，削弱刘备、陆绩、魏延，调整卑弥呼",
   "files": {
     "audio/ffbaoshu1.mp3": "44f4bb29fb5f7ec610e138272226fd799b4a598d",
     "audio/ffbaoshu2.mp3": "986ca3b5e8a73626bac12b64b6585f5cec269e85",
@@ -95,8 +95,8 @@
     "audio/ffzhangqiugai2.mp3": "5b044a1600e5d8138708c033a4a70b80c3f8f520",
     "audio/ffzhenliegai1.mp3": "1f0070d00cfce073a16da0db90371481a8a59f46",
     "audio/ffzhenliegai2.mp3": "1b52f4db27d418e62a9f98eac3151d66e137ee8e",
-    "extension.js": "bb528ea94002301ed89f62f03ca61b8a066e77fb",
-    "genManifest.js": "52027d9a2b4e0102db14fa39a2f67784a46aefdf",
+    "extension.js": "028747824fc8d248b585d5c54e7262a905b89d82",
+    "genManifest.js": "91d43dd2f42651409116a266e07077e5520aeb99",
     "info.json": "04cfb769a7406f43941172d8117317da32203171",
     "LICENSE": "8624bcdae55baeef00cd11d5dfcfa60f68710a02",
     "pic/ffbeimihugai.jpg": "9c6f02a60ebed68ef38288b009b97501fdfb487f",
