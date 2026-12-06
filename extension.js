@@ -20,7 +20,7 @@ export default function () {
 				//精品
 				var pj_a = [
 					"ff_jiangweigai","ffguojiagai","ff_ruanyu_gai","ff_xuhuang_gai","ff_ruanjigai","ff_xunyuxunyougai","ffzhugelianggai","ff_sp_zhugeliang_gai","ff_puyuangai","ff_beimihugai",
-					"ff_chunshenjun","ff_leyi","ff_pingyuanjun","ff_xinlingjun","ff_yangzhengai","fflvmenggai","ff_wangyigai","ffzhangjiaogai","ff_xunyu",
+					"ff_chunshenjun","ff_leyi","ff_pingyuanjun","ff_xinlingjun","ff_yangzhengai","fflvmenggai","ff_wangyigai","ffzhangjiaogai","ff_xunyu","ff_yuanshao",
 				];
 				//平凡
 				var pj_b = [
@@ -578,7 +578,15 @@ export default function () {
 								hp: 3,
 								skills: ['ffzujian', "ffxianshi"],
 								img: "extension/重塑系列削弱版/pic/ff_xunyu.jpg",										
-							},																																																																																																																																
+							},
+							ff_yuanshao:{
+								sex: 'male',
+								group: 'qun',
+								hp: 4,
+								skills: ['ffzhuni', "ffshenli","ffsizhao"],
+								isZhugong: true,
+								img: "extension/重塑系列削弱版/pic/ff_yuanshao.jpg",									
+							}																																																																																																																																
 						},																	
 						translate: {
 							csxl2: "重塑系列削弱版",
@@ -824,7 +832,7 @@ export default function () {
 							ffhuaijugai:"怀橘",
 							ffhuaijugai_info:"转换技，你使用的指定目标的牌结算后：①你可以交给一名其他目标角色至多三张牌；②你可以令一名目标角色摸X张牌。(X为你上次以此法给出的牌数)",
 							ffhuntiangai:"浑天",
-							ffhuntiangai_info:"所有角色均可将一种类型的所有因【怀橘】获得的牌当任意即时牌使用。",	
+							ffhuntiangai_info:"每回合每个牌名限一次，所有角色均可将一种类型的所有因【怀橘】获得的牌当任意即时牌使用。",	
 							ff_xiahouhuigai:"夏侯徽",
 							ffshidugai:"识度",
 							ffshidugai_info:"每回合限一次，其他角色使用指定目标的牌结算后，你可以使用一张牌，两张牌共同的目标将手牌数调整至与你相同，然后仅其中之一的目标将手牌数调整至与使用者相同。",
@@ -996,10 +1004,17 @@ export default function () {
 							ff_xunyu:"荀彧",
 							ffzujian:"阻谏",
 							//ffzujian2:"阻谏",
-							ffzujian_info:"契定技，其他角色的第X个阶段开始时，你可以与其各执行一项：1.令对方摸2张牌；2.交给对方至少1张牌；3.受到对方造成的1点伤害。(X为你的手牌数)",
+							ffzujian_info:"契定技，其他角色的第X个阶段开始时，你可以与其各执行一项：1.令对方摸2张牌；2.交给对方至少1张牌；3.受到对方造成的1点伤害。(X为你的手牌数且至少为1)",
 							//ffzujian2_info:"锁定技，其他角色的第X个阶段开始时，你与其各执行一项：1.令对方摸2张牌；2.交给对方至少1张牌；3.受到对方造成的1点伤害。(X为你的手牌数)",
 							ffxianshi:"先识",
-							ffxianshi_info:"你体力值变化过的阶段结束时，你可以视为使用一张未以此法使用过的基本牌或普通锦囊牌。",																																																																																																																																		
+							ffxianshi_info:"你体力值变化过的阶段结束时，你可以视为使用一张未以此法使用过的基本牌或普通锦囊牌。",
+							ff_yuanshao:"袁绍",
+							ffzhuni:"诛逆",
+							ffzhuni_info:"转换技，出牌阶段，你可以视为对所有①未受伤角色②已受伤角色使用一张无次数限制的【杀】。",
+							ffshenli:"神离",
+							ffshenli_info:"锁定技，你使用的【杀】所有角色可同时助战：令此杀的目标-1。",	
+							ffsizhao:"思召",
+							ffsizhao_info:"主公技，锁定技，你使用的【杀】被群势力角色助战时，此【杀】不可响应。",																																																																																																																																	
 						},				
 						skill: {
 							//李儒
@@ -1512,7 +1527,6 @@ export default function () {
 															return target.hasSkill('fffangugai');
 														});															
 														var cards = lib.skill.fffangugai_use_backup.card
-														console.log(event.getParent().name);
 														if(event.getParent().name == "chooseToRespond"){
 															tar[0].discard(cards)
 														}else{
@@ -4642,7 +4656,6 @@ export default function () {
 									if (skill == "ffxunzhigai" || skill == "oljieming") {
 										return false
 									}
-									console.log(skill)
 									var suits = [];
 									player.getCards("he", card => suits.add(get.suit(card)));
 									if (suits.length == 0) {
@@ -5953,7 +5966,7 @@ export default function () {
 									player.setMark("ffjinmiegai_mark", 0);																						
 									var result = await player.chooseTarget()
 										.set("x",trigger.targets)
-										.set("filterTarget", function (card, player, target,x) {
+										.set("filterTarget", function (card, player, target) {
 											return get.event().x.includes(target)
 										})
 										.set("selectTarget", [1, Infinity])
@@ -11709,7 +11722,6 @@ export default function () {
 													let arr = player.getStorage('ffzhiheng')
 													arr = arr.filter(name => name !== index);
 													player.setStorage("ffzhiheng", arr)
-													console.log(player.getStorage('ffzhiheng'))
 												}
 											}
 										},
@@ -12565,7 +12577,6 @@ export default function () {
 								selectTarget: 1,
 								audio: "ext:重塑系列削弱版/audio:2",
 								async content(event, trigger, player) {
-									console.log(event.targets[0]);
 									var result = await event.targets[0].chooseCard()
 										.set("position", "he")
 										.set("selectCard", [1, Infinity])
@@ -12723,6 +12734,116 @@ export default function () {
 									}									
 								},
 							},
+							ffzhuni:{
+								mark: true,
+								zhuanhuanji: true,
+								marktext: "☯",
+								intro: {
+									content(storage, player, skill) {
+										if (player.storage.ffdenglougai == true) {
+											return "出牌阶段，你可以视为使用一张指定所有未受伤的其他角色的【杀】。(无次数限制)";
+										}
+										return "出牌阶段，你可以视为使用一张指定所有已受伤的其他角色的【杀】。(无次数限制)";
+									},
+								},
+								filter(event,player){
+									if (!player.storage.ffzhuni) {
+										var tar = game.filterPlayer(function (target) {
+											return target.hp == target.maxHp && target != get.player();
+										}).length;
+										return tar > 0
+									}else{
+										var tar = game.filterPlayer(function (target) {
+											return target.hp != target.maxHp && target != get.player();
+										}).length;
+										return tar > 0
+									}									
+								},
+								audio: "olsbhetao",
+								enable: "phaseUse",
+								async content(event, trigger, player) {
+									await player.changeZhuanhuanji("ffzhuni");
+									if (player.storage.ffzhuni) {
+										var tar = game.filterPlayer(function (target) {
+											return target.hp == target.maxHp && target != get.player();
+										});
+										await player.useCard({name:"sha"},{isCard:false},tar,true,false)
+									}else{
+										var tar = game.filterPlayer(function (target) {
+											return target.hp != target.maxHp && target != get.player();
+										});
+										await player.useCard({name:"sha"},{isCard:false},tar,true,false)
+									}
+								}
+							},
+							ffshenli:{
+								trigger:{
+									player: "useCardToPlayered",
+								},
+								filter(event, player) {
+									return event.card.name == "sha" && event.isFirstTarget
+								},
+								audio: "olsbshenli",
+								forced:true,
+								locked:true,
+								chooseCard(current, boss) {
+									const next = current.chooseCard("h");
+									next.set("filterCard", function (card, player, target) {
+										return get.type(card) == "basic"
+									})
+									next.set("prompt", `是否助战：令袁绍【杀】的目标-1`);
+									next.set("_global_waiting", true);
+									next.set("att", get.attitude(current, boss));
+									return next;
+								},
+								async content(event, trigger, player) {
+									var remove = [];
+									const targets = game.players.sortBySeat().slice();
+									const map = await game.chooseAnyOL(targets, get.info(event.name).chooseCard, [player]).forResult();
+									for (const target of targets) {
+										const result = map.get(target);
+										if (result.bool) {
+											if(target.group == "qun"){player.setMark("ffsizhao",1)}
+											target.discard(result.cards)
+											var result2 = await target.chooseTarget()
+												.set("tar",trigger.targets)
+												.set("filterTarget", function (card, player, target) {
+													return get.event().tar.includes(target)
+												})
+												.set("forced",true)
+												.set("selectTarget", 1)
+												.set("prompt", "助战：令袁绍【杀】的目标-1")
+												.forResult()
+											remove.push(result2.targets[0])										
+										}
+									};
+    								trigger.getParent().targets.removeArray(
+        								game.filterPlayer((target) => {
+        									return remove.includes(target)
+        								})
+									);									
+								},
+								"_priority": 1,
+							},
+							ffsizhao:{
+								zhuSkill: true,
+								forced: true,
+								audio: "olsbyufeng",
+								trigger: {
+									player: "useCardToPlayered",
+								},
+								filter(event,player){
+									return player.countMark("ffsizhao") == 1
+								},
+								async content(event, trigger, player) {
+									trigger.directHit.addArray(
+										game.filterPlayer(function (current) {
+											return true;
+										})
+									);
+									player.setMark("ffsizhao",0)
+								},								
+							},							
 						},
 					};					
 					/*if(lib.device||lib.node){
@@ -12804,6 +12925,7 @@ export default function () {
 				{
 					type: "players", data: [
 						"ff_xunyu",
+						"ff_yuanshao",
 					]
 				},
 				{
