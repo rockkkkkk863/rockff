@@ -10,17 +10,17 @@ export default function () {
 			lib.arenaReady.push(function () {
 				//传说
 				var pj_sss = [
-					"ffxuyougai","ff_simaaigai","ff_xiahoudungai","ff_sunjian_gai","ff_xuexugai","ff_sunyi","ff_jushougai","ff_xiahouhuigai","ffsunshangxianggai"
+					"ffxuyougai","ff_simaaigai","ff_xiahoudungai","ff_sunjian_gai","ff_xuexugai","ff_jushougai","ff_xiahouhuigai","ffsunshangxianggai","ff_xiexuangai"
 				];
 				//史诗
 				var pj_s = [
 					"ffwangcangai","ff_liuan_gai","ff_menghuogai","ff_zhuronggai","ff_zhangjinyungai","ff_luxungai","ffmihenggai","ffyangbiaogai","ff_sp_liubei_gai","ff_liuhuigai",
-					"ff_mengchangjun","ffsp_xuyougai","ff_yujigai","ff_jiananfeng_gai","ff_xiexuangai","ffsimayigai","ff_zhaoshe","ff_wangguanggai","ff_hanshaogai","ffweiyangai",
+					"ff_mengchangjun","ffsp_xuyougai","ff_yujigai","ff_jiananfeng_gai","ffsimayigai","ff_zhaoshe","ff_wangguanggai","ff_hanshaogai","ffweiyangai","ff_sunyi"
 				];
 				//精品
 				var pj_a = [
 					"ff_jiangweigai","ffguojiagai","ff_ruanyu_gai","ff_xuhuang_gai","ff_ruanjigai","ff_xunyuxunyougai","ffzhugelianggai","ff_sp_zhugeliang_gai","ff_puyuangai","ff_beimihugai",
-					"ff_chunshenjun","ff_leyi","ff_pingyuanjun","ff_xinlingjun","ff_yangzhengai","fflvmenggai","ff_wangyigai","ffzhangjiaogai",
+					"ff_chunshenjun","ff_leyi","ff_pingyuanjun","ff_xinlingjun","ff_yangzhengai","fflvmenggai","ff_wangyigai","ffzhangjiaogai","ff_xunyu",
 				];
 				//平凡
 				var pj_b = [
@@ -571,6 +571,13 @@ export default function () {
 								hp: 4,
 								skills: ['ffxialu', "ffbingong"],
 								img: "extension/重塑系列削弱版/pic/ff_zhaoshe.jpg",										
+							},
+							ff_xunyu:{
+								sex: 'male',
+								group: 'wei',
+								hp: 3,
+								skills: ['ffzujian', "ffxianshi"],
+								img: "extension/重塑系列削弱版/pic/ff_xunyu.jpg",										
 							},																																																																																																																																
 						},																	
 						translate: {
@@ -788,7 +795,7 @@ export default function () {
 							ffguanpinggai_info: "出牌阶段限一次，你可以视为使用一张【火攻】，若其手牌数不小于你本回合发动此技能的次数，此技能视为未发动过。",
 							ff_xuncangai: "荀粲",
 							ffweishengai: "慰身",
-							ffweishengai_info: "你可将两张牌当任一基本牌使用；若转化底牌包含或被使用牌为属性伤害牌，目标角色获得不为伤害牌的转化底牌并回复1点体力。",
+							ffweishengai_info: "你可以将一张牌当任意基本牌使用；若转化底牌包含属性伤害牌或被使用牌为属性伤害牌，目标角色回复1点体力。",
 							fffenchaigai: "分钗",
 							fffenchaigai_info: "觉醒技，其他角色首次因你获救时，你与其互相追思对方的锁定技并于本回合结束时依次执行一个额外回合。",
 							ffshangshengai: "伤神",
@@ -931,9 +938,9 @@ export default function () {
 							ffduiyuangai_info:"锁定技，转换技，当你受到伤害后，阳：你发动一次“间书”；阴：你使用一张不因使用而进入中央区的牌。否则你失去一个技能直到回合结束。",	
 							ff_sunyi:"孙翊",
 							ffqlxuezao:"血躁",
-							ffqlxuezao_info:"锁定技，转换技，你于出牌阶段内使用牌时，阳：失去1点体力，然后将手牌摸至体力值（未以此法获得牌则摸两张牌）；阴：回复1点体力，然后将手牌弃至体力值（未以此法失去牌则弃置两张牌）。",
+							ffqlxuezao_info:"锁定技，转换技，你于出牌阶段内使用牌时，阳：失去1点体力，然后将手牌摸至体力值；阴：回复1点体力，然后将手牌弃至体力值。",
 							ffqlxiaozhen:"骁阵",
-							ffqlxiaozhen_info:"昂扬技，出牌阶段，你可弃置/摸一张牌并令你本回合使用的下一张牌无次数限制且不计入次数限制，然后恢复/移去〖血躁〗的一项直到本回合结束。激昂：使用两张牌。",	
+							ffqlxiaozhen_info:"昂扬技，出牌阶段，你可以弃置任意张牌并令你使用的下等量张牌无次数和距离限制，然后你删除或恢复〖血躁〗的一项直到本回合结束。激昂：使用三张牌。",	
 							ff_yanwen_gai: "阎温",
 							ffyeqiangai: "夜潜",
 							ffyeqiangai_info: "一名角色于你的回合内受到伤害后，你可以将中央区与手牌中的共计三张牌分配到牌堆顶和牌堆底（至少一张来自手牌），当其中一张牌被一名角色获得时，其同时获得此次分配的所有牌。",
@@ -985,7 +992,14 @@ export default function () {
 							ffxialu:"狭路",
 							ffxialu_info:"一名角色的出牌阶段结束时，若本阶段仅包含你在内的两名角色成为过牌的目标，你可以与其各摸一张牌，然后你执行一个额外的出牌阶段。",
 							ffbingong:"秉公",
-							ffbingong_info:"出牌阶段限一次，你可以令一名其他角色交给你任意张牌。然后若其手牌数不小于你，其交给你的牌均视为【杀】。",																																																																																																																																		
+							ffbingong_info:"出牌阶段限一次，你可以令一名其他角色交给你任意张牌。然后若其手牌数不小于你，其交给你的牌均视为【杀】。",
+							ff_xunyu:"荀彧",
+							ffzujian:"阻谏",
+							//ffzujian2:"阻谏",
+							ffzujian_info:"契定技，其他角色的第X个阶段开始时，你可以与其各执行一项：1.令对方摸2张牌；2.交给对方至少1张牌；3.受到对方造成的1点伤害。(X为你的手牌数)",
+							//ffzujian2_info:"锁定技，其他角色的第X个阶段开始时，你与其各执行一项：1.令对方摸2张牌；2.交给对方至少1张牌；3.受到对方造成的1点伤害。(X为你的手牌数)",
+							ffxianshi:"先识",
+							ffxianshi_info:"你体力值变化过的阶段结束时，你可以视为使用一张未以此法使用过的基本牌或普通锦囊牌。",																																																																																																																																		
 						},				
 						skill: {
 							//李儒
@@ -6652,7 +6666,7 @@ export default function () {
 											audio: "ffweishengai",
 											filterCard: () => true,
 											position: "hes",
-											selectCard: 2,
+											selectCard: 1,
 											popname: true,
 											viewAs: { name: links[0][2], nature: links[0][3], isCard: true, },
 										}
@@ -6685,11 +6699,6 @@ export default function () {
 										},
 										async content(event, trigger, player) {
 											trigger.targets[0].recover()
-											for (let i = 0; i < trigger.cards.length; i++) {
-												if (!get.tag(trigger.cards[i], "damage")) {
-													trigger.targets[0].gain(trigger.cards[i])
-												}
-											}
 										},
 									},
 									/*	"mark2": {
@@ -11129,21 +11138,21 @@ export default function () {
 										if (num > 0) {
 											await player.chooseToDiscard("h", num, true);
 										}
-										if (!player.hasHistory("lose", evt => evt.getParent(3) === event)) {
+										/*if (!player.hasHistory("lose", evt => evt.getParent(3) === event)) {
 											const numx = Math.min(2, player.countDiscardableCards(player, "he"));
 											if (numx > 0) {
 												await player.chooseToDiscard("he", numx, true);
 											}
-										}
+										}*/
 									} else {
 										await player.loseHp();
 										const num = Math.max(0, player.getHp() - player.countCards("h"));
 										if (num > 0) {
 											await player.draw(num);
 										}
-										if (!player.hasHistory("gain", evt => evt.getParent(2) === event)) {
+										/*if (!player.hasHistory("gain", evt => evt.getParent(2) === event)) {
 											await player.draw(2);
-										}
+										}*/
 									}
 								},
 							},
@@ -11155,35 +11164,19 @@ export default function () {
 									if (!player.hasSkill("ffqlxuezao", null, null, false)) {
 										return false;
 									}
-									const list = player.getStorage("ffqlxuezao");
-									return list?.length > 1 || player.countDiscardableCards(player, "he");
+									return player.countDiscardableCards(player, "he");
 								},
 								filterCard(card, player) {
-									const list = player.getStorage("ffqlxuezao");
-									if (list?.length > 1) {
-										return false;
-									}
 									return lib.filter.cardDiscardable(card, player, "ffqlxiaozhen");
 								},
-								selectCard() {
-									const player = get.player(),
-										list = player.getStorage("ffqlxuezao");
-									if (list?.length > 1) {
-										return -1;
-									}
-									return 1;
-								},
+								selectCard:[1,Infinity],
 								prompt() {
-									const player = get.player(),
-										list = player.getStorage("ffqlxuezao");
-									if (list?.length > 1) {
-										return "昂扬技，出牌阶段，你可摸一张牌并令你本回合使用的下一张牌无次数限制且不计入次数限制，然后移去〖血躁〗的一项直到本回合结束。激昂：使用两张牌。";
-									}
-									return "昂扬技，出牌阶段，你可弃置一张牌并令你本回合使用的下一张牌无次数限制且不计入次数限制，然后恢复〖血躁〗的一项。激昂：使用两张牌。";
+									return "昂扬技，出牌阶段，你可弃置任意张牌并令你使用的下等量张牌无次数和距离限制，然后删除或恢复〖血躁〗的一项。激昂：使用三张牌。";
 								},
 								manualConfirm: true,
 								position: "he",
 								async content(event, trigger, player) {
+									await player.discard(event.cards)
 									player.addSkill("ffqlxiaozhen_re")
 									player.setMark("ffqlxiaozhen_re",0)									
 									const name = event.name;
@@ -11193,40 +11186,8 @@ export default function () {
 											yang: "<span class='firetext'>阳</span>",
 											yin: "<span class='bluetext'>阴</span>",
 										};
-									if (list.length > 1) {
-										await player.draw();
-									}
-									player.addTip(name, "骁阵 不计次数");
-									const { skill } = player
-										.when({
-											global: ["phaseBegin", "phaseAfter"],
-											player: "useCard",
-										})
-										.assign({
-											mod: {
-												cardUsable: () => Infinity,
-											},
-										})
-										.step(async (event, trigger, player) => {
-											player.removeTip(name);
-											if (trigger.name == "phase") {
-												return;
-											}
-											if (trigger.addCount !== false) {
-												trigger.addCount = false;
-												const stat = player.getStat().card,
-													name = trigger.card.name;
-												if (typeof stat[name] === "number" && stat[name] > 0) {
-													stat[name]--;
-												}
-												game.log(trigger.card, "不计入次数");
-											}
-										});
-									game.broadcast(name => {
-										lib.skill[name].mod = {
-											cardUsable: () => Infinity,
-										};
-									}, skill);
+									player.addSkill("ffqlxiaozhen_unlimit")
+									player.addMark("ffqlxiaozhen_mark",event.cards.length)
 									if (list.length > 1) {
 										const result = await player
 											.chooseButton(
@@ -11234,8 +11195,8 @@ export default function () {
 													"骁阵：选择删去【血躁】的一个分支",
 													[
 														[
-															["yang", "<span class='firetext'>锁定技，转换技，你于出牌阶段内使用牌时，失去1点体力，然后将手牌摸至体力值（未以此法获得牌则摸两张牌）。</span>"],
-															["yin", "<span class='bluetext'>锁定技，转换技，你于出牌阶段内使用牌时，回复1点体力，然后将手牌弃至体力值（未以此法失去牌则弃置两张牌）。</span>"],
+															["yang", "<span class='firetext'>锁定技，转换技，你于出牌阶段内使用牌时，失去1点体力，然后将手牌摸至体力值。</span>"],
+															["yin", "<span class='bluetext'>锁定技，转换技，你于出牌阶段内使用牌时，回复1点体力，然后将手牌弃至体力值。</span>"],
 														],
 														"textbutton",
 													],
@@ -11269,7 +11230,7 @@ export default function () {
 									}
 								},
 								subSkill:{
-									"re":{
+									re:{
 										trigger:{
 											player: "useCard",
 										},
@@ -11278,17 +11239,47 @@ export default function () {
 										async content(event, trigger, player) {
 											const name = "ffqlxiaozhen"
 											player.addMark("ffqlxiaozhen_re",1)
-											if (!player.hasSkill(name) && player.hasSkill(name, null, null, false) && player.countMark("ffqlxiaozhen_re") > 1) {
+											if (!player.hasSkill(name) && player.hasSkill(name, null, null, false) && player.countMark("ffqlxiaozhen_re") > 2) {
 												player.popup(get.translation(name));
 												player.restoreSkill(name);
 												game.log(player, "恢复了技能", `#g【${get.translation(name)}】`);
 											}
-											if(player.countMark("ffqlxiaozhen_re") > 1){
+											if(player.countMark("ffqlxiaozhen_re") > 2){
 												player.removeSkill("ffqlxiaozhen_re")
 											}											
 										},
 										"_priority": 1,
-									}
+									},
+									unlimit: {
+										charlotte: true,
+										mod: {
+											cardUsable: () => Infinity,
+											targetInRange: () => true,
+										},
+										trigger: {
+											player: "useCard1",
+										},
+										forced: true,
+										popup: false,
+										firstDo: true,
+										async content(event, trigger, player) {
+											player.removeMark("ffqlxiaozhen_mark", 1)
+											if (player.countMark("ffqlxiaozhen_mark") == 0) {
+												player.removeSkill(event.name);
+											}
+											const { card } = trigger;
+											if (trigger.addCount !== false) {
+												trigger.addCount = false;
+												player.getStat("card")[card.name]--;
+											}
+										},
+										mark: true,
+										intro: {
+											content: "骁阵：使用的下X张牌无任何次数与距离限制",
+										},
+										sub: true,
+										sourceSkill: "ffqlxiaozhen",
+									},
 								}
 							},
 							ffyeqiangai: {
@@ -12603,6 +12594,135 @@ export default function () {
 									},
 								},																
 							},
+							ffzujian:{
+								trigger:{
+									global: "phaseAnyBegin",
+								},
+								audio:"dcsbbizuo",
+								filter(event,player){
+									const phase = ["phaseZhunbei", "phaseJudge", "phaseDraw", "phaseUse", "phaseDiscard", "phaseJieshu"]
+									const num = phase.indexOf(event.name) - event.player.getHistory("skipped").length +1;
+									if(player.countCards("h") == 0){return num == 1 && event.player != player && !player.hasSkill("ffzujian2")}
+									return num == player.countCards("h") && event.player != player && !player.hasSkill("ffzujian2")
+								},
+								async content(event, trigger, player) {
+									const choiceList = ["令对方摸两张牌", "交给对方至少一张牌", "受到对方造成的一点伤害",];
+									const choices = ["选项一", "选项二", "选项三"];
+									var p = trigger.player
+									var p2 = player
+									if (p2.countCards("he") == 0) {
+										choiceList[1] = '<span style="opacity:0.5">' + choiceList[1] + "</span>";
+										choices.remove("选项二");
+									}									
+									var result = await p2
+										.chooseControl()
+										.set("controls", choices)
+										.set("choiceList", choiceList)
+										.forResult();
+									if (result.control == "选项一") {
+										await p.draw(2)
+									}else if(result.control == "选项二"){
+										var result2 = await p2.chooseCard("he",[1, Infinity],true).forResult();
+										await p.gain(result2.cards)
+									}else if(result.control == "选项三"){
+										await p2.damage(1,p)
+									}
+									if (p.countCards("he") == 0) {
+										choiceList[1] = '<span style="opacity:0.5">' + choiceList[1] + "</span>";
+										choices.remove("选项二");
+									}
+									var result = await p
+										.chooseControl()
+										.set("controls", choices)
+										.set("choiceList", choiceList)
+										.forResult();
+									if (result.control == "选项一") {
+										await p2.draw(2)
+									}else if(result.control == "选项二"){
+										var result2 = await p.chooseCard("he",[1, Infinity],true).forResult();
+										await p2.gain(result2.cards)
+									}else if(result.control == "选项三"){
+										await p.damage(1,p2)
+									}
+									player.addSkill("ffzujian2")
+								},
+							},
+							ffzujian2:{
+								trigger:{
+									global: "phaseAnyBegin",
+								},
+								audio:"dcsbbizuo",
+								forced:true,
+								locked:true,
+								filter(event,player){
+									const phase = ["phaseZhunbei", "phaseJudge", "phaseDraw", "phaseUse", "phaseDiscard", "phaseJieshu"]
+									const num = phase.indexOf(event.name) - event.player.getHistory("skipped").length +1;
+									if(player.countCards("h") == 0){return num == 1 && event.player != player}
+									return num == player.countCards("h") && event.player != player
+								},
+								async content(event, trigger, player) {
+									const choiceList = ["令对方摸两张牌", "交给对方至少一张牌", "受到对方造成的一点伤害",];
+									const choices = ["选项一", "选项二", "选项三"];
+									var p = trigger.player
+									var p2 = player
+									if (p2.countCards("he") == 0) {
+										choiceList[1] = '<span style="opacity:0.5">' + choiceList[1] + "</span>";
+										choices.remove("选项二");
+									}									
+									var result = await p2
+										.chooseControl()
+										.set("controls", choices)
+										.set("choiceList", choiceList)
+										.forResult();
+									if (result.control == "选项一") {
+										await p.draw(2)
+									}else if(result.control == "选项二"){
+										var result2 = await p2.chooseCard("he",[1, Infinity],true).forResult();
+										await p.gain(result2.cards)
+									}else if(result.control == "选项三"){
+										await p2.damage(1,p)
+									}
+									if (p.countCards("he") == 0) {
+										choiceList[1] = '<span style="opacity:0.5">' + choiceList[1] + "</span>";
+										choices.remove("选项二");
+									}
+									var result = await p
+										.chooseControl()
+										.set("controls", choices)
+										.set("choiceList", choiceList)
+										.forResult();
+									if (result.control == "选项一") {
+										await p2.draw(2)
+									}else if(result.control == "选项二"){
+										var result2 = await p.chooseCard("he",[1, Infinity],true).forResult();
+										await p2.gain(result2.cards)
+									}else if(result.control == "选项三"){
+										await p.damage(1,p2)
+									}
+								},
+							},							
+							ffxianshi:{
+								trigger:{
+									global: "phaseAnyEnd",
+								},
+								audio:"dcsbshimou",
+								filter(event,player){
+									return game.getGlobalHistory("changeHp", evt => {
+                        				return evt.getParent(event.name) == event && evt.player == player;
+                   					}).length > 0
+								},
+								async content(event, trigger, player) {
+									var list = get.inpileVCardList(info => {
+										return ["basic","trick"].includes(info[0]) && !player.getStorage("ffxianshi").includes(info[2])
+										&& player.hasUseTarget(info[2],true,false)
+									});
+									const result = await player.chooseButton([`先识：视为使用一张即时牌`, [list, "vcard"]]).forResult();
+									if (result.bool) {
+										await player.markAuto("ffxianshi", [result.links[0][2]]);
+										await player.chooseUseTarget(result.links[0][2], true, false);
+									}									
+								},
+							},
 						},
 					};					
 					/*if(lib.device||lib.node){
@@ -12683,6 +12803,7 @@ export default function () {
 				},
 				{
 					type: "players", data: [
+						"ff_xunyu",
 					]
 				},
 				{
@@ -12691,10 +12812,6 @@ export default function () {
 				},
 				{
 					type: "players", data: [
-						"fflvmenggai",
-						"ff_wangyigai",
-						"ff_xuyanzhangmigai",
-						"ff_lujigai",
 						"ff_lusu_gai",
 						"ff_hanshaogai",
 						"ffjiaxugai",
@@ -12702,6 +12819,8 @@ export default function () {
 						"ff_beimihugai",
 						"ffweiyangai",
 						"ff_lujigai",
+						"ff_sunyi",
+						"ff_xuncangai",
 					]
 				},
 			];
