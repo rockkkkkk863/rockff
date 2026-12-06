@@ -20,7 +20,7 @@ export default function () {
 				//精品
 				var pj_a = [
 					"ff_jiangweigai","ffguojiagai","ff_ruanyu_gai","ff_xuhuang_gai","ff_ruanjigai","ff_xunyuxunyougai","ffzhugelianggai","ff_sp_zhugeliang_gai","ff_puyuangai","ff_beimihugai",
-					"ff_chunshenjun","ff_leyi","ff_pingyuanjun","ff_xinlingjun","ff_yangzhengai","fflvmenggai","ff_wangyigai","ffzhangjiaogai","ff_xunyu","ff_yuanshao",
+					"ff_chunshenjun","ff_leyi","ff_pingyuanjun","ff_xinlingjun","ff_yangzhengai","fflvmenggai","ff_wangyigai","ffzhangjiaogai","ff_xunyu","ff_yuanshao","ff_lianpo",
 				];
 				//平凡
 				var pj_b = [
@@ -586,7 +586,15 @@ export default function () {
 								skills: ['ffzhuni', "ffshenli","ffsizhao"],
 								isZhugong: true,
 								img: "extension/重塑系列削弱版/pic/ff_yuanshao.jpg",									
-							}																																																																																																																																
+							},
+							ff_lianpo:{
+								sex: 'male',
+								group: 'qun',
+								hp: 4,
+								skills: ['fffujin', "fflaoyi"],
+								isZhugong: true,
+								img: "extension/重塑系列削弱版/pic/ff_lianpo.jpg",									
+							},																																																																																																																																							
 						},																	
 						translate: {
 							csxl2: "重塑系列削弱版",
@@ -1014,7 +1022,12 @@ export default function () {
 							ffshenli:"神离",
 							ffshenli_info:"锁定技，你使用的【杀】所有角色可同时助战：令此杀的目标-1。",	
 							ffsizhao:"思召",
-							ffsizhao_info:"主公技，锁定技，你使用的【杀】被群势力角色助战时，此【杀】不可响应。",																																																																																																																																	
+							ffsizhao_info:"主公技，锁定技，你使用的【杀】被群势力角色助战时，此【杀】不可响应。",
+							ff_lianpo:"廉颇",
+							fffujin:"负荆",
+							fffujin_info:"锁定技，你使用牌无次数和距离限制，你的回合结束后，你将所有手牌分配给本回合成为过你牌目标的其他角色。",
+							fflaoyi:"老矣",
+							fflaoyi_info:"每回合限X次，你可以视为使用一张本局游戏中你失去过的即时牌，然后该牌视为你未失去过。(X为游戏轮数)",																																																																																																																																	
 						},				
 						skill: {
 							//李儒
@@ -12843,6 +12856,129 @@ export default function () {
 									);
 									player.setMark("ffsizhao",0)
 								},								
+							},
+							fffujin:{
+								forced:true,
+								locked:true,
+								mod: {
+									cardUsable: () => Infinity,
+									targetInRange: () => true,
+								},
+								group:"fffujin_tar",
+								trigger:{
+									player: "phaseEnd",
+								},
+								audio: "ext:重塑系列削弱版/audio:2",
+								filter(event,player){
+									return player.countCards("h") > 0 && player.getStorage("fffujin").filter(p => p != player).length > 0
+								},
+								async content(event, trigger, player) {
+									while (player.countCards("h") != 0) {
+										let result = await player.chooseCardTarget({
+											position: "h",
+											selectCard: [1, Infinity],
+											filterTarget(card, player, target) {
+												return target != player && player.getStorage("fffujin").includes(target)
+											},
+											forced:true,
+											selectTarget: 1,
+											prompt: "负荆：请分配手牌"
+										}).forResult()
+										await player.give(result.cards, result.targets[0]);
+									}
+									player.setStorage("fffujin",null)									
+								},
+								subSkill:{
+									"tar":{
+										trigger:{
+											global: ["useCardToPlayered","phaseBegin"],
+										},
+										forced:true,
+										popup:false,
+										async content(event, trigger, player) {
+											if(trigger.name == "useCardToPlayered"){
+												for(const target of trigger.targets){
+													player.markAuto("fffujin",target)
+												}
+											}else{
+												player.setStorage("fffujin",null)
+											}
+										},										
+									},
+								},																
+							},
+							fflaoyi:{
+								enable: "chooseToUse",
+								audio: "ext:重塑系列削弱版/audio:2",
+								group:"fflaoyi_lose",
+								usable(skill, player) {
+            						return game.roundNumber;
+        						},
+								filter: function (event, player) {
+    								return player.getStorage("fflaoyi").some(function (name) {
+        								if (!lib.inpile.includes(name)) return false;
+        								if (!["basic", "trick"].includes(get.type2(name))) return false;
+        								return event.filterCard({ name: name, isCard: false }, player, event);
+    								});
+								},
+								onChooseToUse(event) {
+									if (!game.online && !event.fflaoyi) {
+										const player = get.player()
+										var list = get.inpileVCardList(info => {
+											return ["basic","trick"].includes(info[0]) && player.getStorage("fflaoyi").includes(info[2])
+										})
+										event.set("fflaoyi", list);
+									}
+								},
+								chooseButton: {
+									dialog: function (event, player) {
+										const list = event.fflaoyi;
+										return ui.create.dialog(`老矣`, [list, "vcard"])
+									},
+									filter: function (button, player) {
+										return _status.event.getParent().filterCard({ name: button.link[2] }, player, _status.event.getParent());
+									},
+									backup: function (links, player) {
+										return {
+											async precontent(event, trigger, player) {
+												var name = links[0][2];
+												var cards = player.getStorage("fflaoyi").filter(function(item) {
+													return item !== name
+												});
+												player.setStorage("fflaoyi",cards);
+											},											
+											audio: "fflaoyi",
+											filterCard: () => false,
+											position:"h",
+											selectCard: -1,
+											popname: true,
+											viewAs: { name: links[0][2], nature: links[0][3], isCard: false, },
+										}
+									},
+								},
+								hiddenCard: function (player, name) {
+									if (!lib.inpile.includes(name)) return false;
+									if(!player.getStorage("fflaoyi").includes(name)) return false
+									var type = get.type2(name);
+									return ["basic","trick"].includes(type);
+								},
+								subSkill:{
+									lose:{
+										trigger:{
+											player:"loseAfter",
+										},
+										forced:true,
+										popup:false,
+										filter(event,player){
+											return event.cards.length > 0
+										},
+										async content(event, trigger, player) {
+											for(const card of trigger.cards){
+												player.markAuto("fflaoyi",get.name(card))
+											}
+										},										
+									},
+								},																	
 							},							
 						},
 					};					
@@ -12926,6 +13062,7 @@ export default function () {
 					type: "players", data: [
 						"ff_xunyu",
 						"ff_yuanshao",
+						"ff_lianpo",
 					]
 				},
 				{
