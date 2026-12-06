@@ -428,7 +428,7 @@ export default function () {
 								sex: 'male',
 								group: 'shu',
 								hp: 4,
-								skills: ['ffshizhenggai', 'ffxuanfeigai'],
+								skills: ['ffshizhenggai', 'ffxuanfeigai',"spade1","club1","heart1","diamond1"],
 								img: "extension/重塑系列削弱版/pic/ffzhouqungai.jpg",								
 							},
 							ff_fazheng_gai:{
@@ -687,7 +687,7 @@ export default function () {
 							fflanggugai_top: "狼顾-顶",
 							fflanggugai_bottom: "狼顾-底",
 							fffuzhi:"伏跖",
-							fffuzhi_info:"你可以执行首个可执行项并将一张非基本手牌当作任意基本牌使用：1.明置所有手牌。2.将手牌摸至体力上限。3.使用弃牌堆所有明置牌。",
+							fffuzhi_info:"你可以执行首个可执行项并将一张非基本手牌当作任意基本牌使用：1.明置所有手牌。2.将手牌摸至体力上限。3.使用弃牌堆所有明置牌，然后删除本项。",
 							ffjinghuan:"鲸桓",
 							ffjinghuan_info:"当你受到伤害时，你可以执行武将牌上的任意一项。",
 							ffsunlianggai: "孙亮",
@@ -888,10 +888,10 @@ export default function () {
 							ff_zhouqungai:"周群",
 							ffshizhenggai:"识征",
 							ffshizhenggai_info:"你可将一种中央区内缺失花色的牌当作【随机应变】使用。",
-							ffshizhenggai_spade:"♠️",
-							ffshizhenggai_club:"♣️",
-							ffshizhenggai_heart:"♥️",
-							ffshizhenggai_diamond:"♦️",
+							spade1:"♠️",
+							club1:"♣️",
+							heart1:"♥️",
+							diamond1:"♦️",
 							ffxuanfeigai:"玄非",
 							ffxuanfeigai_info:"锁定技，你使用或打出牌时，移出前x个区域内与该牌同花色的牌：1.你手牌区。2.本回合弃牌堆。3.目标的区域。若未移出牌，你分配所有移出牌。你的回合外，你可以如手牌般使用或打出移出牌。(X为你本回合使用过牌的类型数)",
 							ff_fazheng_gai:"法正",
@@ -1018,14 +1018,14 @@ export default function () {
 							ffxianshi_info:"你体力值变化过的阶段结束时，你可以视为使用一张未以此法使用过的基本牌或普通锦囊牌。",
 							ff_yuanshao:"袁绍",
 							ffzhuni:"诛逆",
-							ffzhuni_info:"转换技，出牌阶段，你可以视为对所有①未受伤角色②已受伤角色使用一张无次数限制的【杀】。",
+							ffzhuni_info:"转换技，出牌阶段，你可以将一张牌当无次数限制的【杀】对所有①本回合未受到过伤害的角色②本回合受伤过伤害的角色使用。",
 							ffshenli:"神离",
 							ffshenli_info:"锁定技，你使用的【杀】所有角色可同时助战：令此杀的目标-1。",	
 							ffsizhao:"思召",
 							ffsizhao_info:"主公技，锁定技，你使用的【杀】被群势力角色助战时，此【杀】不可响应。",
 							ff_lianpo:"廉颇",
 							fffujin:"负荆",
-							fffujin_info:"锁定技，你使用牌无次数和距离限制，你的回合结束后，你将所有手牌分配给本回合成为过你牌目标的其他角色。",
+							fffujin_info:"出牌阶段或当你受到伤害后，你可以用所有你未失去过牌名的牌交换一名其他角色所有你已失去过牌名的牌。",
 							fflaoyi:"老矣",
 							fflaoyi_info:"每回合限X次，你可以视为使用一张本局游戏中你失去过的即时牌，然后该牌视为你未失去过。(X为游戏轮数)",																																																																																																																																	
 						},				
@@ -8826,187 +8826,321 @@ export default function () {
 									}
 								}
 							},
-							ffshizhenggai: {
-								group: ["ffshizhenggai_spade", "ffshizhenggai_club", "ffshizhenggai_heart", "ffshizhenggai_diamond"],
-								subSkill: {
-									"spade": {
-										enable: "chooseToUse",
-										audio: "oltianhou",
-										onChooseToUse(event) {
-											if (!game.online && !event.ffshizhenggai_spade) {
-												const player = get.player();
-												const evt = lib.skill.dcjianying.getLastUsed(player);
-												event.set("ffshizhenggai_spade_cards", _status.discarded);
-												event.set("ffshizhenggai_spade", evt);
-											}
-										},										
-										hiddenCard(player, name) {
-											const cur = _status.discarded
-											if (!player.hasCard(card => { return get.suit(card) === 'spade' }) || cur.map(card => get.suit(card)).unique().includes("spade")) {
-												return false
-											}
-											const evt = lib.skill.dcjianying.getLastUsed(player);
-											if (evt && evt.card && get.type(evt.card) != "equip" && get.type(evt.card) != "delay") {
-												return name === get.name(evt.card)
-											}
-										},
-										filter(event, player) {
-											const cur = event.ffshizhenggai_spade_cards;
-											if (!player.hasCard(card => { return get.suit(card) === 'spade' }) || cur.map(card => get.suit(card)).unique().includes("spade")) {
-												return false
-											}
-											const evt = event.ffshizhenggai_spade;
-											if (!evt || !evt.card || get.type(evt.card) == "equip" || get.type(evt.card) == "delay") {
-												return false
-											}
-											return event.filterCard({ name: get.name(evt.card), isCard: true }, player, event)
-										},
-										viewAs(cards, player) {
-											const evt = lib.skill.dcjianying.getLastUsed(player);
-											return { name: get.name(evt.card) };
-										},
-										filterCard(card, player) {
-											return get.suit(card) == "spade"
-										},
-										selectCard: -1,
-										prompt() {
-											return "将所有黑桃牌当【随机应变】使用";
-										},
-									},
-									"club": {
-										enable: "chooseToUse",
-										audio: "oltianhou",
-										onChooseToUse(event) {
-											if (!game.online && !event.ffshizhenggai_club) {
-												const player = get.player();
-												const evt = lib.skill.dcjianying.getLastUsed(player);
-												event.set("ffshizhenggai_club_cards", _status.discarded);
-												event.set("ffshizhenggai_club", evt);
-											}
-										},												
-										hiddenCard(player, name) {
-											const cur = _status.discarded
-											if (!player.hasCard(card => { return get.suit(card) === 'club' }) || cur.map(card => get.suit(card)).unique().includes("club")) {
-												return false
-											}
-											const evt = lib.skill.dcjianying.getLastUsed(player);
-											if (evt && evt.card && get.type(evt.card) != "equip" && get.type(evt.card) != "delay") {
-												return name === get.name(evt.card)
-											}
-										},
-										filter(event, player) {
-											const cur = event.ffshizhenggai_club_cards;
-											if (!player.hasCard(card => { return get.suit(card) === 'club' }) || cur.map(card => get.suit(card)).unique().includes("club")) {
-												return false
-											}
-											const evt = event.ffshizhenggai_club;
-											if (!evt || !evt.card || get.type(evt.card) == "equip" || get.type(evt.card) == "delay") {
-												return false
-											}
-											return event.filterCard({ name: get.name(evt.card), isCard: true }, player, event)
-										},
-										viewAs(cards, player) {
-											const evt = lib.skill.dcjianying.getLastUsed(player);
-											return { name: get.name(evt.card) };
-										},
-										filterCard(card, player) {
-											return get.suit(card) == "club"
-										},
-										selectCard: -1,
-										prompt() {
-											return "将所有梅花牌当【随机应变】使用";
-										},
-									},
-									"heart": {
-										enable: "chooseToUse",
-										audio: "oltianhou",
-										onChooseToUse(event) {
-											if (!game.online && !event.ffshizhenggai_heart) {
-												const player = get.player();
-												const evt = lib.skill.dcjianying.getLastUsed(player);
-												event.set("ffshizhenggai_heart_cards", _status.discarded);
-												event.set("ffshizhenggai_heart", evt);
-											}
-										},											
-										hiddenCard(player, name) {
-											const cur = _status.discarded
-											if (!player.hasCard(card => { return get.suit(card) === 'heart' }) || cur.map(card => get.suit(card)).unique().includes("heart")) {
-												return false
-											}
-											const evt = lib.skill.dcjianying.getLastUsed(player);
-											if (evt && evt.card && get.type(evt.card) != "equip" && get.type(evt.card) != "delay") {
-												return name === get.name(evt.card)
-											}
-										},
-										filter(event, player) {
-											const cur = event.ffshizhenggai_heart_cards;
-											if (!player.hasCard(card => { return get.suit(card) === 'heart' }) || cur.map(card => get.suit(card)).unique().includes("heart")) {
-												return false
-											}
-											const evt = event.ffshizhenggai_heart;
-											if (!evt || !evt.card || get.type(evt.card) == "equip" || get.type(evt.card) == "delay") {
-												return false
-											}
-											return event.filterCard({ name: get.name(evt.card), isCard: true }, player, event)
-										},
-										viewAs(cards, player) {
-											const evt = lib.skill.dcjianying.getLastUsed(player);
-											return { name: get.name(evt.card) };
-										},
-										filterCard(card, player) {
-											return get.suit(card) == "heart"
-										},
-										selectCard: -1,
-										prompt() {
-											return "将所有红桃牌当【随机应变】使用";
-										},
-									},
-									"diamond": {
-										enable: "chooseToUse",
-										audio: "oltianhou",
-										onChooseToUse(event) {
-											if (!game.online && !event.ffshizhenggai_diamond) {
-												const player = get.player();
-												const evt = lib.skill.dcjianying.getLastUsed(player);
-												event.set("ffshizhenggai_diamond_cards", _status.discarded);
-												event.set("ffshizhenggai_diamond", evt);
-											}
-										},											
-										hiddenCard(player, name) {
-											const cur = _status.discarded
-											if (!player.hasCard(card => { return get.suit(card) === 'diamond' }) || cur.map(card => get.suit(card)).unique().includes("diamond")) {
-												return false
-											}
-											const evt = lib.skill.dcjianying.getLastUsed(player);
-											if (evt && evt.card && get.type(evt.card) != "equip" && get.type(evt.card) != "delay") {
-												return name === get.name(evt.card)
-											}
-										},
-										filter(event, player) {
-											const cur = event.ffshizhenggai_diamond_cards;
-											if (!player.hasCard(card => { return get.suit(card) === 'diamond' }) || cur.map(card => get.suit(card)).unique().includes("diamond")) {
-												return false
-											}
-											const evt = event.ffshizhenggai_diamond;
-											if (!evt || !evt.card || get.type(evt.card) == "equip" || get.type(evt.card) == "delay") {
-												return false
-											}
-											return event.filterCard({ name: get.name(evt.card), isCard: true }, player, event)
-										},
-										viewAs(cards, player) {
-											const evt = lib.skill.dcjianying.getLastUsed(player);
-											return { name: get.name(evt.card) };
-										},
-										filterCard(card, player) {
-											return get.suit(card) == "diamond"
-										},
-										selectCard: -1,
-										prompt() {
-											return "将所有方片牌当【随机应变】使用";
-										},
-									},
+							"spade1": {
+								enable: "chooseToUse",
+								audio: "oltianhou",
+								spadeLastUsed(player) {
+									if (!player) {
+										return null;
+									}
+									const evt = lib.skill.dcjianying && lib.skill.dcjianying.getLastUsed ? lib.skill.dcjianying.getLastUsed(player) : false;
+									const card = evt && evt.card;
+									if (!card) {
+										return null;
+									}
+									const name = get.name(card);
+									if (!name || !lib.card[name]) {
+										return null;
+									}
+									const type = get.type(name);
+									if (type == "equip" || type == "delay") {
+										return null;
+									}
+									return { card, name };
+								},
+								onChooseToUse(event) {
+									if (game.online || event.ffshizhenggai_spade_checked) {
+										return;
+									}
+									event.set("ffshizhenggai_spade_checked", true);
+									event.set("ffshizhenggai_spade_cards", (_status.discarded || []).slice());
+									const owner = event.player || (_status.event && _status.event.player);
+									event.set("ffshizhenggai_spade", lib.skill.spade1.spadeLastUsed(owner));
+								},
+								hiddenCard(player, name) {
+									if (!player || !name) {
+										return false;
+									}
+									const cur = _status.discarded;
+									if (Array.isArray(cur) && cur.some(card => get.suit(card) == "spade")) {
+										return false;
+									}
+									if (!player.hasCard(card => get.suit(card) == "spade")) {
+										return false;
+									}
+									const last = lib.skill.spade1.spadeLastUsed(player);
+									return !!last && last.name == name;
+								},
+								filter(event, player) {
+									const cur = event && event.ffshizhenggai_spade_cards;
+									if (!Array.isArray(cur) || cur.some(card => get.suit(card) == "spade")) {
+										return false;
+									}
+									if (!player || !player.hasCard(card => get.suit(card) == "spade")) {
+										return false;
+									}
+									const last = event && event.ffshizhenggai_spade;
+									if (!last || !last.name || typeof event.filterCard != "function") {
+										return false;
+									}
+									return !!event.filterCard(get.autoViewAs({ name: last.name }, "unsure"), player, event);
+								},
+								viewAs(cards, player) {
+									const evt = get.event();
+									let last = evt && evt.ffshizhenggai_spade;
+									if (!last || !last.name) {
+										last = lib.skill.spade1.spadeLastUsed(player);
+									}
+									if (!last || !last.name) {
+										return null;
+									}
+									return { name: last.name };
+								},
+								filterCard(card, player) {
+									return get.suit(card) == "spade";
+								},
+								selectCard: -1,
+								prompt() {
+									return "将所有黑桃牌当【随机应变】使用";
 								},
 							},
+							"club1": {
+								enable: "chooseToUse",
+								audio: "oltianhou",
+								clubLastUsed(player) {
+									if (!player) {
+										return null;
+									}
+									const evt = lib.skill.dcjianying && lib.skill.dcjianying.getLastUsed ? lib.skill.dcjianying.getLastUsed(player) : false;
+									const card = evt && evt.card;
+									if (!card) {
+										return null;
+									}
+									const name = get.name(card);
+									if (!name || !lib.card[name]) {
+										return null;
+									}
+									const type = get.type(name);
+									if (type == "equip" || type == "delay") {
+										return null;
+									}
+									return { card, name };
+								},								
+								onChooseToUse(event) {
+									if (game.online || event.ffshizhenggai_club_checked) {
+										return;
+									}
+									event.set("ffshizhenggai_club_checked", true);
+									event.set("ffshizhenggai_club_cards", (_status.discarded || []).slice());
+									const owner = event.player || (_status.event && _status.event.player);
+									event.set("ffshizhenggai_club", lib.skill.club1.clubLastUsed(owner));
+								},
+								hiddenCard(player, name) {
+									if (!player || !name) {
+										return false;
+									}
+									const cur = _status.discarded;
+									if (Array.isArray(cur) && cur.some(card => get.suit(card) == "club")) {
+										return false;
+									}
+									if (!player.hasCard(card => get.suit(card) == "club")) {
+										return false;
+									}
+									const last = lib.skill.club1.clubLastUsed(player);
+									return !!last && last.name == name;
+								},
+								filter(event, player) {
+									const cur = event && event.ffshizhenggai_club_cards;
+									if (!Array.isArray(cur) || cur.some(card => get.suit(card) == "club")) {
+										return false;
+									}
+									if (!player || !player.hasCard(card => get.suit(card) == "club")) {
+										return false;
+									}
+									const last = event && event.ffshizhenggai_club;
+									if (!last || !last.name || typeof event.filterCard != "function") {
+										return false;
+									}
+									return !!event.filterCard(get.autoViewAs({ name: last.name }, "unsure"), player, event);
+								},
+								viewAs(cards, player) {
+									const evt = get.event();
+									let last = evt && evt.ffshizhenggai_club;
+									if (!last || !last.name) {
+										last = lib.skill.club1.clubLastUsed(player);
+									}
+									if (!last || !last.name) {
+										return null;
+									}
+									return { name: last.name };
+								},
+								filterCard(card, player) {
+									return get.suit(card) == "club";
+								},
+								selectCard: -1,
+								prompt() {
+									return "将所有梅花牌当【随机应变】使用";
+								},
+							},
+							"heart1": {
+								enable: "chooseToUse",
+								audio: "oltianhou",
+								heartLastUsed(player) {
+									if (!player) {
+										return null;
+									}
+									const evt = lib.skill.dcjianying && lib.skill.dcjianying.getLastUsed ? lib.skill.dcjianying.getLastUsed(player) : false;
+									const card = evt && evt.card;
+									if (!card) {
+										return null;
+									}
+									const name = get.name(card);
+									if (!name || !lib.card[name]) {
+										return null;
+									}
+									const type = get.type(name);
+									if (type == "equip" || type == "delay") {
+										return null;
+									}
+									return { card, name };
+								},								
+								onChooseToUse(event) {
+									if (game.online || event.ffshizhenggai_heart_checked) {
+										return;
+									}
+									event.set("ffshizhenggai_heart_checked", true);
+									event.set("ffshizhenggai_heart_cards", (_status.discarded || []).slice());
+									const owner = event.player || (_status.event && _status.event.player);
+									event.set("ffshizhenggai_heart", lib.skill.heart1.heartLastUsed(owner));
+								},
+								hiddenCard(player, name) {
+									if (!player || !name) {
+										return false;
+									}
+									const cur = _status.discarded;
+									if (Array.isArray(cur) && cur.some(card => get.suit(card) == "heart")) {
+										return false;
+									}
+									if (!player.hasCard(card => get.suit(card) == "heart")) {
+										return false;
+									}
+									const last = lib.skill.heart1.heartLastUsed(player);
+									return !!last && last.name == name;
+								},
+								filter(event, player) {
+									const cur = event && event.ffshizhenggai_heart_cards;
+									if (!Array.isArray(cur) || cur.some(card => get.suit(card) == "heart")) {
+										return false;
+									}
+									if (!player || !player.hasCard(card => get.suit(card) == "heart")) {
+										return false;
+									}
+									const last = event && event.ffshizhenggai_heart;
+									if (!last || !last.name || typeof event.filterCard != "function") {
+										return false;
+									}
+									return !!event.filterCard(get.autoViewAs({ name: last.name }, "unsure"), player, event);
+								},
+								viewAs(cards, player) {
+									const evt = get.event();
+									let last = evt && evt.ffshizhenggai_heart;
+									if (!last || !last.name) {
+										last = lib.skill.heart1.heartLastUsed(player);
+									}
+									if (!last || !last.name) {
+										return null;
+									}
+									return { name: last.name };
+								},
+								filterCard(card, player) {
+									return get.suit(card) == "heart";
+								},
+								selectCard: -1,
+								prompt() {
+									return "将所有红桃牌当【随机应变】使用";
+								},
+							},
+							"diamond1": {
+								enable: "chooseToUse",
+								audio: "oltianhou",
+								diamondLastUsed(player) {
+									if (!player) {
+										return null;
+									}
+									const evt = lib.skill.dcjianying && lib.skill.dcjianying.getLastUsed ? lib.skill.dcjianying.getLastUsed(player) : false;
+									const card = evt && evt.card;
+									if (!card) {
+										return null;
+									}
+									const name = get.name(card);
+									if (!name || !lib.card[name]) {
+										return null;
+									}
+									const type = get.type(name);
+									if (type == "equip" || type == "delay") {
+										return null;
+									}
+									return { card, name };
+								},										
+								onChooseToUse(event) {
+									if (game.online || event.ffshizhenggai_diamond_checked) {
+										return;
+									}
+									event.set("ffshizhenggai_diamond_checked", true);
+									event.set("ffshizhenggai_diamond_cards", (_status.discarded || []).slice());
+									const owner = event.player || (_status.event && _status.event.player);
+									event.set("ffshizhenggai_diamond", lib.skill.diamond1.diamondLastUsed(owner));
+								},
+								hiddenCard(player, name) {
+									if (!player || !name) {
+										return false;
+									}
+									const cur = _status.discarded;
+									if (Array.isArray(cur) && cur.some(card => get.suit(card) == "diamond")) {
+										return false;
+									}
+									if (!player.hasCard(card => get.suit(card) == "diamond")) {
+										return false;
+									}
+									const last = lib.skill.diamond1.diamondLastUsed(player);
+									return !!last && last.name == name;
+								},
+								filter(event, player) {
+									const cur = event && event.ffshizhenggai_diamond_cards;
+									if (!Array.isArray(cur) || cur.some(card => get.suit(card) == "diamond")) {
+										return false;
+									}
+									if (!player || !player.hasCard(card => get.suit(card) == "diamond")) {
+										return false;
+									}
+									const last = event && event.ffshizhenggai_diamond;
+									if (!last || !last.name || typeof event.filterCard != "function") {
+										return false;
+									}
+									return !!event.filterCard(get.autoViewAs({ name: last.name }, "unsure"), player, event);
+								},
+								viewAs(cards, player) {
+									const evt = get.event();
+									let last = evt && evt.ffshizhenggai_diamond;
+									if (!last || !last.name) {
+										last = lib.skill.diamond1.diamondLastUsed(player);
+									}
+									if (!last || !last.name) {
+										return null;
+									}
+									return { name: last.name };
+								},
+								filterCard(card, player) {
+									return get.suit(card) == "diamond";
+								},
+								selectCard: -1,
+								prompt() {
+									return "将所有方片牌当【随机应变】使用";
+								},
+							},
+							ffshizhenggai:{
+
+							},																												
 							ffxuanfeigai: {
 								trigger: {
 									player: ["useCard","respond"],
@@ -9697,7 +9831,8 @@ export default function () {
 															cards.remove(card)
 														}
 													}
-													if (cards.length > 0) {
+													if (cards.length > 0 && player.countMark("ffjinghuan") == 0) {
+														player.setMark("ffjinghuan",1)
 														player.logSkill("ffsimayiaudio", player, null, null);
 														for (let i = 0; i < cards.length; i++) {
 															if(player.hasUseTarget(cards[i], true, false)){
@@ -9774,7 +9909,7 @@ export default function () {
 										choiceList[1] = '<span style="opacity:0.5">' + choiceList[1] + "</span>";
 										choices.remove("选项二");
 									};
-									if (cards.length == 0) {
+									if (cards.length == 0 || player.countMark("ffjinghuan") == 1) {
 										choiceList[2] = '<span style="opacity:0.5">' + choiceList[2] + "</span>";
 										choices.remove("选项三");
 									};
@@ -9811,6 +9946,7 @@ export default function () {
 											//trigger.source.addSkill("ffjinghuan_damage")
 											//trigger.source.markAuto("ffjinghuan_damage", 3)
 										} else if (result.control == "选项三") {
+											player.setMark("ffjinghuan",1)
 											player.logSkill("ffsimayiaudio", player, null, null);									
 											for (let i = 0; i < cards.length; i++) {
 												if(player.hasUseTarget(cards[i], true, false)){
@@ -12754,38 +12890,53 @@ export default function () {
 								intro: {
 									content(storage, player, skill) {
 										if (player.storage.ffdenglougai == true) {
-											return "出牌阶段，你可以视为使用一张指定所有未受伤的其他角色的【杀】。(无次数限制)";
+											return "转换技，出牌阶段，你可以将一张牌当无次数限制的【杀】对所有本回合未受到过伤害的角色使用。";
 										}
-										return "出牌阶段，你可以视为使用一张指定所有已受伤的其他角色的【杀】。(无次数限制)";
+										return "转换技，出牌阶段，你可以将一张牌当无次数限制的【杀】对所有本回合受伤过伤害的角色使用。";
 									},
 								},
 								filter(event,player){
+									const targets = game.players.sortBySeat().slice();
+									var tar1 = []
+									var tar2 = []
+									for (let target of targets) {
+										if(target.getHistory("damage").length > 0){tar1.push(target)}
+										else{tar2.push(target)}
+									}									
 									if (!player.storage.ffzhuni) {
 										var tar = game.filterPlayer(function (target) {
-											return target.hp == target.maxHp && target != get.player();
+											return tar2.includes(target) && target != get.player();
 										}).length;
-										return tar > 0
+										return tar > 0 && player.countCards("hes") > 0
 									}else{
 										var tar = game.filterPlayer(function (target) {
-											return target.hp != target.maxHp && target != get.player();
+											return tar1.includes(target) && target != get.player();
 										}).length;
-										return tar > 0
+										return tar > 0 && player.countCards("hes") > 0
 									}									
 								},
 								audio: "olsbhetao",
 								enable: "phaseUse",
 								async content(event, trigger, player) {
 									await player.changeZhuanhuanji("ffzhuni");
+									const targets = game.players.sortBySeat().slice();
+									var tar1 = []
+									var tar2 = []
+									for (let target of targets) {
+										if(target.getHistory("damage").length > 0){tar1.push(target)}
+										else{tar2.push(target)}
+									}
+									var result = await player.chooseCard(1,"hes",true).forResult();
 									if (player.storage.ffzhuni) {
 										var tar = game.filterPlayer(function (target) {
-											return target.hp == target.maxHp && target != get.player();
+											return tar2.includes(target) && target != get.player();
 										});
-										await player.useCard({name:"sha"},{isCard:false},tar,true,false)
+										await player.useCard(result.cards,{name:"sha"},tar,true,false)
 									}else{
 										var tar = game.filterPlayer(function (target) {
-											return target.hp != target.maxHp && target != get.player();
+											return tar1.includes(target) && target != get.player();
 										});
-										await player.useCard({name:"sha"},{isCard:false},tar,true,false)
+										await player.useCard(result.cards,{name:"sha"},tar,true,false)
 									}
 								}
 							},
@@ -12858,54 +13009,41 @@ export default function () {
 								},								
 							},
 							fffujin:{
-								forced:true,
-								locked:true,
-								mod: {
-									cardUsable: () => Infinity,
-									targetInRange: () => true,
-								},
-								group:"fffujin_tar",
 								trigger:{
-									player: "phaseEnd",
+									player: "damageAfter",
 								},
+								enable: "phaseUse",
 								audio: "ext:重塑系列削弱版/audio:2",
 								filter(event,player){
-									return player.countCards("h") > 0 && player.getStorage("fffujin").filter(p => p != player).length > 0
+									var cards = player.getCards("h").filter(card => !player.getStorage("fflaoyi").includes(get.name(card)))
+									return cards.length > 0
 								},
+								filterTarget(card, player, target) {
+									return player != target
+								},
+								selectTarget:1,
 								async content(event, trigger, player) {
-									while (player.countCards("h") != 0) {
-										let result = await player.chooseCardTarget({
-											position: "h",
-											selectCard: [1, Infinity],
-											filterTarget(card, player, target) {
-												return target != player && player.getStorage("fffujin").includes(target)
-											},
-											forced:true,
-											selectTarget: 1,
-											prompt: "负荆：请分配手牌"
-										}).forResult()
-										await player.give(result.cards, result.targets[0]);
-									}
-									player.setStorage("fffujin",null)									
-								},
-								subSkill:{
-									"tar":{
-										trigger:{
-											global: ["useCardToPlayered","phaseBegin"],
-										},
-										forced:true,
-										popup:false,
-										async content(event, trigger, player) {
-											if(trigger.name == "useCardToPlayered"){
-												for(const target of trigger.targets){
-													player.markAuto("fffujin",target)
-												}
-											}else{
-												player.setStorage("fffujin",null)
-											}
-										},										
-									},
-								},																
+									if(trigger?.name == "damage"){
+										var result = await player.chooseTarget()
+											.set("filterTarget", function (card, player, target) {
+												return player != target
+											})
+											.set("selectTarget", 1)
+											.set("prompt", "用所有未失去过牌名的牌交换一名其他角色所有已失去过牌名的牌")
+											.forResult()
+										if(result.bool){
+											var cards = player.getCards("h").filter(card => !player.getStorage("fflaoyi").includes(get.name(card)))
+											var cards2 = result.targets[0].getCards("h").filter(card => player.getStorage("fflaoyi").includes(get.name(card)))
+											if(cards.length > 0){await result.targets[0].gain(cards)}
+											if(cards2.length > 0){await player.gain(cards2)}
+										}																					
+									}else{
+										var cards = player.getCards("h").filter(card => !player.getStorage("fflaoyi").includes(get.name(card)))
+										var cards2 = event.targets[0].getCards("h").filter(card => player.getStorage("fflaoyi").includes(get.name(card)))
+										if(cards.length > 0){await event.targets[0].gain(cards)}
+										if(cards2.length > 0){await player.gain(cards2)}
+									}																	
+								},															
 							},
 							fflaoyi:{
 								enable: "chooseToUse",
@@ -13080,6 +13218,7 @@ export default function () {
 						"ff_lujigai",
 						"ff_sunyi",
 						"ff_xuncangai",
+						"ffsimayigai",
 					]
 				},
 			];
