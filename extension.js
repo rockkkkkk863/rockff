@@ -590,9 +590,8 @@ export default function () {
 							ff_lianpo:{
 								sex: 'male',
 								group: 'qun',
-								hp: 4,
+								hp: 6,
 								skills: ['fffujin', "fflaoyi"],
-								isZhugong: true,
 								img: "extension/重塑系列削弱版/pic/ff_lianpo.jpg",									
 							},																																																																																																																																							
 						},																	
@@ -956,7 +955,7 @@ export default function () {
 							ffqlxuezao:"血躁",
 							ffqlxuezao_info:"锁定技，转换技，你于出牌阶段内使用牌时，阳：失去1点体力，然后将手牌摸至体力值；阴：回复1点体力，然后将手牌弃至体力值。",
 							ffqlxiaozhen:"骁阵",
-							ffqlxiaozhen_info:"昂扬技，出牌阶段，你可以弃置任意张牌并令你使用的下等量张牌无次数和距离限制，然后你删除或恢复〖血躁〗的一项直到本回合结束。激昂：使用三张牌。",	
+							ffqlxiaozhen_info:"昂扬技，出牌阶段，你可以弃置任意张牌并令你使用的下等量张牌无次数和距离限制，然后你删除或恢复〖血躁〗的一项直到本回合结束。激昂：使用两张牌。",	
 							ff_yanwen_gai: "阎温",
 							ffyeqiangai: "夜潜",
 							ffyeqiangai_info: "一名角色于你的回合内受到伤害后，你可以将中央区与手牌中的共计三张牌分配到牌堆顶和牌堆底（至少一张来自手牌），当其中一张牌被一名角色获得时，其同时获得此次分配的所有牌。",
@@ -1025,9 +1024,9 @@ export default function () {
 							ffsizhao_info:"主公技，锁定技，你使用的【杀】被群势力角色助战时，此【杀】不可响应。",
 							ff_lianpo:"廉颇",
 							fffujin:"负荆",
-							fffujin_info:"出牌阶段或当你受到伤害后，你可以用所有你未失去过牌名的牌交换一名其他角色所有你已失去过牌名的牌。",
+							fffujin_info:"锁定技，每轮开始时，你移出任意张牌，然后你摸等量张牌并失去等量体力值；每名角色的回合开始时，其可以用全部移出牌交换手牌(若为你则改为你选择一名角色的手牌)；你濒死时，获得所有移出牌并回复等量体力值。",
 							fflaoyi:"老矣",
-							fflaoyi_info:"每回合限X次，你可以视为使用一张本局游戏中你失去过的即时牌，然后该牌视为你未失去过。(X为游戏轮数)",																																																																																																																																	
+							fflaoyi_info:"每回合限游戏轮数次，你可以视为使用一张本轮你失去过的即时牌，然后该牌视为你未失去过。",																																																																																																																																	
 						},				
 						skill: {
 							//李儒
@@ -11401,12 +11400,12 @@ export default function () {
 										async content(event, trigger, player) {
 											const name = "ffqlxiaozhen"
 											player.addMark("ffqlxiaozhen_re",1)
-											if (!player.hasSkill(name) && player.hasSkill(name, null, null, false) && player.countMark("ffqlxiaozhen_re") > 2) {
+											if (!player.hasSkill(name) && player.hasSkill(name, null, null, false) && player.countMark("ffqlxiaozhen_re") > 1) {
 												player.popup(get.translation(name));
 												player.restoreSkill(name);
 												game.log(player, "恢复了技能", `#g【${get.translation(name)}】`);
 											}
-											if(player.countMark("ffqlxiaozhen_re") > 2){
+											if(player.countMark("ffqlxiaozhen_re") > 1){
 												player.removeSkill("ffqlxiaozhen_re")
 											}											
 										},
@@ -12838,7 +12837,7 @@ export default function () {
 										await p.draw(2)
 									}else if(result.control == "选项二"){
 										var result2 = await p2.chooseCard("he",[1, Infinity],true).forResult();
-										await p.gain(result2.cards)
+										await p2.give(result2.cards, p);
 									}else if(result.control == "选项三"){
 										await p2.damage(1,p)
 									}
@@ -12855,7 +12854,7 @@ export default function () {
 										await p2.draw(2)
 									}else if(result.control == "选项二"){
 										var result2 = await p.chooseCard("he",[1, Infinity],true).forResult();
-										await p2.gain(result2.cards)
+										await p.give(result2.cards, p2);
 									}else if(result.control == "选项三"){
 										await p.damage(1,p2)
 									}
@@ -13010,40 +13009,67 @@ export default function () {
 							},
 							fffujin:{
 								trigger:{
-									player: "damageAfter",
+									global:["roundStart","phaseBegin"],
+									player:"dying",
 								},
-								enable: "phaseUse",
 								audio: "ext:重塑系列削弱版/audio:2",
+								group:"ffjiemu_ct",
+								forced:true,
+								locked: true,
 								filter(event,player){
-									var cards = player.getCards("h").filter(card => !player.getStorage("fflaoyi").includes(get.name(card)))
-									return cards.length > 0
-								},
-								filterTarget(card, player, target) {
-									return player != target
-								},
-								selectTarget:1,
-								async content(event, trigger, player) {
-									if(trigger?.name == "damage"){
-										var result = await player.chooseTarget()
-											.set("filterTarget", function (card, player, target) {
-												return player != target
-											})
-											.set("selectTarget", 1)
-											.set("prompt", "用所有未失去过牌名的牌交换一名其他角色所有已失去过牌名的牌")
-											.forResult()
-										if(result.bool){
-											var cards = player.getCards("h").filter(card => !player.getStorage("fflaoyi").includes(get.name(card)))
-											var cards2 = result.targets[0].getCards("h").filter(card => player.getStorage("fflaoyi").includes(get.name(card)))
-											if(cards.length > 0){await result.targets[0].gain(cards)}
-											if(cards2.length > 0){await player.gain(cards2)}
-										}																					
+									if(event.triggername == "phaseBegin" || event.name == "dying"){
+										return player.getExpansions("fffujin").length > 0
 									}else{
-										var cards = player.getCards("h").filter(card => !player.getStorage("fflaoyi").includes(get.name(card)))
-										var cards2 = event.targets[0].getCards("h").filter(card => player.getStorage("fflaoyi").includes(get.name(card)))
-										if(cards.length > 0){await event.targets[0].gain(cards)}
-										if(cards2.length > 0){await player.gain(cards2)}
-									}																	
-								},															
+										return player.countCards("he") > 0
+									}
+								},
+								async content(event, trigger, player) {
+									const targets = get.players(null, true)
+									var cardsx = []
+									for(const target of targets){
+										if(target.getExpansions("fffujin").length > 0){
+											cardsx.push(...target.getExpansions("fffujin"))
+										}
+									}
+									if(event.triggername == "phaseBegin"){
+										if(trigger.player != player){
+											const choices = ['交换', 'cancel2'];
+											var result = await trigger.player
+												.chooseControl()
+												.set("prompt", "是否用全部手牌交换廉颇的移出牌？")
+												.set('controls', choices)
+												.forResult();
+											if (result.control == "交换") {
+												var cards = trigger.player.getCards("h")
+												await trigger.player.gain(cardsx)
+												await trigger.player.addToExpansion(player, "gain2", cards).set("gaintag", ["fffujin"]);
+											}	
+										}else{
+											var result = await player.chooseTarget()
+												.set("selectTarget", 1)
+												.set("prompt", "用全部移出牌交换一名角色的手牌")
+												.forResult();
+											if (result.bool) {
+												var cards = result.targets[0].getCards("h")
+												await result.targets[0].gain(cardsx)
+												await result.targets[0].addToExpansion(player, "gain2", cards).set("gaintag", ["fffujin"]);												
+											}
+										}																		
+									}else if(trigger.name == "dying"){
+										await player.recover(player.getExpansions("fffujin").length)
+										await player.gain(cardsx)
+									}else{
+										var result = await player.chooseCard({
+											position: "he",
+											selectCard: [1, Infinity],
+										}).forResult()									
+										if(result.bool){
+											await player.addToExpansion(player, "gain2", result.cards).set("gaintag", ["fffujin"]);
+											await player.draw(result.cards.length)
+											await player.loseHp(result.cards.length)	
+										}
+									}
+								},						
 							},
 							fflaoyi:{
 								enable: "chooseToUse",
@@ -13083,7 +13109,7 @@ export default function () {
 												var cards = player.getStorage("fflaoyi").filter(function(item) {
 													return item !== name
 												});
-												player.setStorage("fflaoyi",cards);
+												player.setStorage("fflaoyi",cards);											
 											},											
 											audio: "fflaoyi",
 											filterCard: () => false,
@@ -13114,7 +13140,8 @@ export default function () {
 											for(const card of trigger.cards){
 												player.markAuto("fflaoyi",get.name(card))
 											}
-										},										
+										},
+										"_priority": 1,										
 									},
 								},																	
 							},							
