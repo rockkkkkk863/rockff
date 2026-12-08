@@ -1038,7 +1038,7 @@ export default function () {
 							fftanbing:"谈兵",
 							fftanbing_info:"锁定技，你使用牌不能【随机应变】。你的非两侧手牌仅能当两侧即时牌使用。你不能因技能外的方式调整手牌。",
 							ffyiyan:"易言",
-							ffyiyan_info:"出牌阶段，你可以摸两张牌并调整手牌顺序，然后此技能失效直到你失去所有因此获得的牌。",
+							ffyiyan_info:"出牌阶段，你可以摸一张牌并调整手牌顺序，然后此技能失效直到你失去因此获得的牌。",
 							ban:"谈兵",																																																																																																																																	
 						},				
 						skill: {
@@ -13242,7 +13242,7 @@ export default function () {
 								async content(event2, trigger2, player2) {
 									player2.removeSkill("ban")
 									event2.getParent(2).goto(0);
-									const draw = player2.draw(2);
+									const draw = player2.draw(1);
 									draw.gaintag.add("易言");
 									await draw;
 									var cards = player2.getCards("h")
