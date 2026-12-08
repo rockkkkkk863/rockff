@@ -210,7 +210,7 @@ export default function () {
 								sex: "male",
 								group: "qun",
 								hp: 4,
-								skills: ["ffyaofa","ffjiyao"],
+								skills: ["ffhuanhuogai"],
 								img: "extension/重塑系列削弱版/pic/ffyujigai.jpg",
 							},
 							ff_xiahoudungai: {
@@ -625,7 +625,7 @@ export default function () {
 							ffqiaigai: "七哀",
 							"ffqiaigai_info": "锁定技，你每获得7张牌，便视为使用任意张本回合未以此法使用过且字数和为7的即时牌，然后令此技能数值-1，若数值为0，则重置为7。",
 							ffjianqiangai: "谏迁",
-							"ffjianqiangai_info": "锁定技，一名角色使用第X张牌后，你重铸X 张牌，若其中没有与之花色相同的牌，其崩坏，否则你失去此技能并执行一次“守汉”。",
+							"ffjianqiangai_info": "锁定技，一名角色使用牌后，你重铸X张牌，若其中没有与之花色相同的牌，其崩坏，否则你失去此技能并执行一次“守汉”。(X为获得此技能后所有角色的使用牌数之和)",
 							ffshouhangai: "守汉",
 							"ffshouhangai_info": "出牌阶段，你可以依次执行直到无法执行：1.弃置2张牌；2.使用1张【杀】；3.回复1点体力；4.摸2张牌并获得“谏迁”。",
 							ffweiyangai: "魏延",
@@ -727,7 +727,8 @@ export default function () {
 							ffliancegai_info: "其他角色于你的回合内使用牌结算后，你可以视为使用一张【铁索连环】或【火攻】。",
 							ff_yujigai: "于吉",
 							ffhuanhuogai: "幻惑",
-							ffhuanhuogai_info: "转换技，①出牌阶段或当你受到伤害后，你可以令任意名其他角色各明置其体力值张牌②你可以视为使用任意一张明置即时牌使用并弃置该牌(回合开始时切换至①)。",
+							ffhuanhuogai_info: "转换技，①出牌阶段或当你受到伤害后，你可以令任意名其他角色各明置一张牌②你可以如手牌般使用或打出其他角色的明置牌。(回合开始时切换至①)",
+							visible_ffhuanhuo:"明置",
 							ff_xiahoudungai: "夏侯惇",
 							ffshimugai: "嗜目",
 							ffshimugai_info: "锁定技，当你的手牌数变化后，若为奇数，你选择一项并删除之：1.摸一张牌；2.弃一张牌；3.将手牌数调整至体力值。若均已选择，你回复一点体力并重置所有选项。",
@@ -965,7 +966,7 @@ export default function () {
 							ffqlxiaozhen_info:"昂扬技，出牌阶段，你可以弃置任意张牌并令你使用的下等量张牌无次数和距离限制，然后你删除或恢复〖血躁〗的一项直到本回合结束。激昂：使用两张牌。",	
 							ff_yanwen_gai: "阎温",
 							ffyeqiangai: "夜潜",
-							ffyeqiangai_info: "一名角色于你的回合内受到伤害后，你可以将中央区与手牌中的共计三张牌分配到牌堆顶和牌堆底（至少一张来自手牌），当其中一张牌被一名角色获得时，其同时获得此次分配的所有牌。",
+							ffyeqiangai_info: "当你造成或受到伤害后，你可以将中央区内的随机三张牌分配到牌堆顶和牌堆底，当其中一张牌被一名角色获得时，其同时获得此次分配的所有牌。",
 							ffhuchenggai: "呼城",
 							ffhuchenggai_info: "你可以将一张牌当【兵临城下】或【以逸待劳】使用，然后若你的手牌数不唯一，此技能本回合失效。",
 							ff_liuan_gai: "刘安",
@@ -4102,9 +4103,9 @@ export default function () {
 								},
 							},
 							ffhuanhuogai: {
-								audio: "guhuo_guess",
+								audio: "ext:重塑系列削弱版/audio:2",
 								enable: "phaseUse",
-								group: ["ffhuanhuogai_yinpai", "ffhuanhuogai_mark", "ffhuanhuogai_mark2"],
+								group: ["ffhuanhuogai_use","ffhuanhuogai_re"],
 								trigger: {
 									player: "damageEnd",
 								},
@@ -4114,149 +4115,122 @@ export default function () {
 								intro: {
 									content: function (storage, player) {
 										var str = "转换技，";
-										if (storage) {
+										if (!storage) {
 											return str + "出牌阶段或当你受到伤害后，你可以令所有其他角色各明置一张牌";
 										} else {
-											return str + "你可以如手牌般使用或打出其他角色的明置牌";
+											return str + "你可以如手牌般使用或打出其他角色的明置牌。";
 										}
 									},
 								},
 								filter(event, player) {
-									return !player.storage.ffhuanhuogai
+									const targets = game.players.sortBySeat().slice();
+									for (const target of targets) {
+										if(target == player){continue}
+										if(target.countCards("h",card => !card.hasGaintag("visible_ffhuanhuo")) > 0){
+											return !player.storage.ffhuanhuogai
+										}
+									}
+									return false
 								},
 								async content(event, trigger, player) {
-									if (!player.storage.ffhuanhuogai) {
-										var result = await player.chooseTarget()
-											.set("filterTarget", function (card, player, target) {
-												return target.countCards("h", card => !card.hasGaintag("幻惑")) > 0 && target != player
+									player.changeZhuanhuanji("ffhuanhuogai");
+									const targets = game.players.sortBySeat().slice();
+									for (const target of targets) {
+										if(target.countCards("h",card => !card.hasGaintag("visible_ffhuanhuo")) == 0 || target == player){continue}
+										var result = await target.chooseCard()
+											.set("position", "h")
+											.set("filterCard", function (card, player, target) {
+												return !card.hasGaintag("visible_ffhuanhuo")
 											})
-											.set("selectTarget", [1, Infinity])
-											.forResult()
-										if (result.bool) {
-											for (let i = 0; i < result.targets.length; i++) {
-												var hp1 = result.targets[i].hp
-												if (hp1 > result.targets[i].countCards("h", card => !card.hasGaintag("幻惑"))) {
-													hp1 = result.targets[i].countCards("h", card => !card.hasGaintag("幻惑"))
-												}
-												var result2 = await result.targets[i].chooseCard()
-													.set("position", "h")
-													.set("filterCard", function (card, player, target) {
-														return !card.hasGaintag("幻惑")
-													})
-													.set("selectCard", hp1)
-													.set("forced", true)
-													.set("prompt", `展示${hp1}张手牌`)
-													.forResult();
-												var result1 = await result.targets[i].showCards(result2.cards)
-												await result.targets[i].addGaintag(result1.cards, "幻惑")
-												console.log(result.targets[i].getCards("h").filter(card => card.hasGaintag("幻惑")).length)
-											}
-											player.changeZhuanhuanji("ffhuanhuogai");
-										}
+											.set("selectCard", 1)
+											.set("forced", true)
+											.set("prompt", `明置一张手牌`)
+											.forResult();
+										await target.addGaintag(result.cards, "visible_ffhuanhuo")
 									}
 								},
 								subSkill: {
-									"yinpai": {
-										enable: ["chooseToUse"],
-										filter: function (event, player) {
+									use:{
+										audio: "ffhuanhuogai",
+										enable: ["chooseToUse","chooseToRespond"],
+										hiddenCard(player, name) {
 											const targets = game.players.sortBySeat().slice();
-											for (let target of targets) {
-												if (target.getCards("h").filter(card => card.hasGaintag("幻惑")).length > 0 && player.storage.ffhuanhuogai) {
-													for (var name of lib.inpile) {
-														if (event.filterCard({ name: name, isCard: true }, player, event)) return true;
-													}
-												}
+											var cards = []
+											for (const target of targets) {
+												cards.push(...target.getCards("h",card => card.hasGaintag("visible_ffhuanhuo")))
+											}
+											if (cards.some(card => card.name == name)) {
+												return player.storage.ffhuanhuogai;
 											}
 										},
-										onChooseToUse(event) {
-											if (!game.online && !event.ffhuanhuogai) {
-												const cards = [];
-												const targets = game.players.sortBySeat().slice();
-												for (let target of targets) {
-													const cards2 = target.getCards("h").filter(card => card.hasGaintag("幻惑"))
-													if (cards2.length > 0) {
-														for (let i = 0; i < cards2.length; i++) {
-															cards.push(cards2[i])
-														}
-													}
-												}
-												const list = [];
-												for (let i = 0; i < cards.length; i++) {
-													const card = cards[i];
-													const type = get.type(card, false);
-													if (["basic", "trick"].includes(type)) {
-														list.push([type, i + 1, get.name(card, false), get.nature(card, false)]);
-													}
-												}
-												event.set("ffhuanhuogai", list);
+										filter: function (event, player) {
+											if (event.responded || event.ffhuanhuogai_use || !player.storage.ffhuanhuogai) {
+												return false;
 											}
+											const targets = game.players.sortBySeat().slice();
+											var cards = []
+											for (const target of targets) {
+												cards.push(...target.getCards("h",card => card.hasGaintag("visible_ffhuanhuo")))
+											}
+											return cards.some(card => event.filterCard(card, player, event));
 										},
 										chooseButton: {
-											dialog: function (event, player) {
-												const list = event.ffhuanhuogai;
-												return ui.create.dialog(`视为使用一张牌`, [list, "vcard"])
+											dialog(event, player) {
+												const targets = game.players.sortBySeat().slice();
+												var cards = []
+												for (const target of targets) {
+													cards.push(...target.getCards("h", card => card.hasGaintag("visible_ffhuanhuo")))
+												}											
+												return ui.create.dialog("幻惑", cards, "hidden");
 											},
-											filter: function (button, player) {
-												return _status.event.getParent().filterCard({ name: button.link[2] }, player, _status.event.getParent());
+											filter(button, player) {
+												const evt = _status.event.getParent();
+												return evt.filterCard(button.link, player, evt);
 											},
-											backup: function (links, player) {
+											check(button) {												
+												const card = button.link,
+													player = get.player();
+												return player.getUseValue(card);
+											},
+											backup(links, player) {
 												return {
-													filterCard: () => false,
+													async precontent(event, trigger, player) {
+														player.changeZhuanhuanji("ffhuanhuogai");
+														const targets = game.players.sortBySeat().slice();													
+														var cards = lib.skill.ffhuanhuogai_use_backup.card
+														for (const target of targets) {
+															if(target.getCards("h").includes(cards)){
+																var tar = target
+															}
+														}														
+														if(event.getParent().name == "chooseToRespond"){
+															tar.discard(cards)
+														}else{
+															event.result.card.cards = cards
+															event.result.cards = cards	
+														}												
+													},
+													audio: "ffhuanhuogai_use",
+													filterCard(card) {
+														return card == lib.skill.ffhuanhuogai_use_backup.card;
+													},
 													selectCard: -1,
-													popname: true,
-													viewAs: { name: links[0][2], nature: links[0][3], isCard: true, },
-												}
+													viewAs: links[0],
+													card: links[0],
+													position: "x",
+												};
 											},
-										},
-										hiddenCard: function (player, name) {
-											if (!lib.inpile.includes(name)) return false;
-											var type = get.type2(name);
-											return ["basic", "trick"].includes(type);
-										},
+											prompt(links, player) {
+												return "幻惑：请选择" + get.translation(links[0]) + "的目标";
+											},
+										},	
 									},
-									"mark": {
-										trigger: {
-											player: "useCard"
-										},
-										filter(event, player) {
-											return event.skill == "ffhuanhuogai_yinpai_backup" || event.getParent(1).name == "ffhuanhuogai_yinpai_backup"
-										},
-										audio: "guhuo_guess",
-										forced: true,
-										async content(event, trigger, player) {
-											const targets = game.players.sortBySeat().slice();
-											for (let target of targets) {
-												const cards2 = target.getCards("h").filter(card => card.hasGaintag("幻惑"))
-												if (cards2.length > 0) {
-													for (let i = 0; i < cards2.length; i++) {
-														if (get.name(cards2[i]) == get.name(trigger.card)) {
-															player.markAuto("ffhuanhuogai_mark2", target);
-															target.addGaintag(cards2[i], "1");
-															break;
-														}
-													}
-												}
-											}
-											var result = await player.chooseTarget()
-												.set("filterTarget", function (card, player, target) {
-													return player.getStorage("ffhuanhuogai_mark2").includes(target) && target != player
-												})
-												.set("selectTarget", 1)
-												.set("forced", true)
-												.forResult()
-											result.targets[0].discard(result.targets[0].getCards("h").filter(card => card.hasGaintag("1")))
-											for (let target of targets) {
-												target.removeGaintag("1", target.getCards("h"));
-											}
-											player.setStorage("ffhuanhuogai_mark2", null);
-											player.changeZhuanhuanji("ffhuanhuogai");
-										}
-									},
-									"mark2": {
+									re: {
 										trigger: {
 											player: "phaseBegin",
 										},
 										forced: true,
+										popup:false,
 										filter(event, player) {
 											return player.storage.ffhuanhuogai
 										},
@@ -11438,39 +11412,38 @@ export default function () {
 							},
 							ffyeqiangai: {
 								trigger: {
-									global: "damageEnd"
+									player: "damageEnd",
+									source: "damageSource",
 								},
 								audio: "ext:重塑系列削弱版/audio:2",
 								global: "ffyeqiangai_global",
 								filter(event, player) {
 									const cur = _status.discarded.slice(0);
-									return _status.currentPhase == player && cur.length + player.countCards("h") >= 3
+									return cur.length >= 3
 								},
 								async content(event, trigger, player) {
 									const cur = _status.discarded;
-									const cards1 = cur
+									const cards1 = cur.randomGets(3)
 									const cards2 = player.getCards("h")
 									const cards3 = []
 									const cards4 = []
 									const cards5 = cards1.concat(cards2)
 									const lose_list = []
-									await player.addGaintag(cards2, "eternal_手牌")
 									lose_list.push([player, cards2])
 									game.cardsGotoOrdering(cards1)
-									await game
+									/*await game
 										.loseAsync({
 											lose_list: lose_list,
 										})
-										.setContent("chooseToCompareLose")
+										.setContent("chooseToCompareLose")*/
 									var result = await player.chooseToMove()
-										.set("list", [["中央区和手牌", cards5], ["牌堆顶", cards3], ["牌堆底", cards4]])
-										.set("prompt", "将中央区与手牌中的共计三张牌分配到牌堆顶和牌堆底。")
+										.set("list", [["中央区", cards1], ["牌堆顶", cards3], ["牌堆底", cards4]])
+										.set("prompt", "将中央区内的随机三张牌分配到牌堆顶和牌堆底。")
 										.set('filterOk', function (moved) {
-											return moved[1].length + moved[2].length == 3 && moved[0].filter(card => card.hasGaintag('eternal_手牌')).length < cards2.length
+											return moved[1].length + moved[2].length == 3 
 										})
 										.forResult();
 									if (result?.bool) {
-										await player.removeGaintag("eternal_手牌", cards2)
 										var top = result.moved[1]
 										var bottom = result.moved[2]
 										var hand = []
@@ -11491,7 +11464,7 @@ export default function () {
 											if (event.top_cards.includes(card)) return ui.cardPile.firstChild;
 											return null;
 										})
-										const gain_list = [];
+										/*const gain_list = [];
 										if (hand.length) {
 											gain_list.push([player, hand])
 										}
@@ -11499,11 +11472,11 @@ export default function () {
 											gain_list: gain_list,
 											giver: player,
 											animate: "gain2",
-										}).setContent("gaincardMultiple");
+										}).setContent("gaincardMultiple");*/
 										game.cardsDiscard(discard)
 									} else {
-										await player.gain(cards2, 'gain2');
-										await player.removeGaintag("eternal_手牌", cards2)
+										//await player.gain(cards2, 'gain2');
+										//await player.removeGaintag("eternal_手牌", cards2)
 										game.cardsDiscard(cards1)
 									}
 								},
@@ -13341,6 +13314,7 @@ export default function () {
 						"ff_xunyu",
 						"ff_yuanshao",
 						"ff_lianpo",
+						"ff_zhaokuo",
 					]
 				},
 				{
@@ -13349,18 +13323,13 @@ export default function () {
 				},
 				{
 					type: "players", data: [
-						"ff_lusu_gai",
-						"ff_hanshaogai",
-						"ffjiaxugai",
-						"ff_sp_liubei_gai",
 						"ff_beimihugai",
-						"ffweiyangai",
-						"ff_lujigai",
 						"ff_sunyi",
 						"ff_xuncangai",
 						"ffsimayigai",
 						"ff_yangzhengai",
-						"ff_zhaokuo",
+						"ff_yanwen_gai",
+						"ff_yujigai",
 					]
 				},
 			];
