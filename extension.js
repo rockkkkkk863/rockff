@@ -593,7 +593,14 @@ export default function () {
 								hp: 6,
 								skills: ['fffujin', "fflaoyi"],
 								img: "extension/重塑系列削弱版/pic/ff_lianpo.jpg",									
-							},																																																																																																																																							
+							},
+							/*ff_zhaokuo:{
+								sex: 'male',
+								group: 'qun',
+								hp: 4,
+								skills: ['fftanbing', "ffyiyan"],
+								img: "extension/重塑系列削弱版/pic/ff_zhaokuo.jpg",	
+							},*/																																																																																																																																						
 						},																	
 						translate: {
 							csxl2: "重塑系列削弱版",
@@ -728,7 +735,7 @@ export default function () {
 							ffbujigai_info: "出牌阶段限两次，你可以将一半手牌(向上取整)当【决斗】使用并失去一点体力，若对目标造成了伤害，则你可以依次使用转化底牌。",
 							ff_yangzhengai: "杨震",
 							ffsizhigai: "四知",
-							ffsizhigai_info: "每轮每项限一次，你可以将手牌数调整至4/3/2/1以视为使用【杀】/【闪】/【酒】/【桃】。",
+							ffsizhigai_info: "每回合限一次，你可以将手牌数调整至4/3/2/1以视为使用【杀】/【闪】/【酒】/【桃】。",
 							ffsizhigai_sha: "杀",
 							ffsizhigai_shan: "闪",
 							ffsizhigai_tao: "桃",
@@ -1503,6 +1510,7 @@ export default function () {
 											var tar = game.filterPlayer(function (target) {
 												return target.hasSkill('fffangugai');
 											});
+											if(tar.length == 0){return false}
 											if (tar[0].getCards("h", card => card.hasGaintag("visible_fffangugaix")).some(card => card.name == name)) {
 												return true;
 											}
@@ -1514,6 +1522,7 @@ export default function () {
 											var tar = game.filterPlayer(function (target) {
 												return target.hasSkill('fffangugai');
 											});
+											if(tar.length == 0){return false}
 											return tar[0].getCards("h", card => card.hasGaintag("visible_fffangugaix")).some(card => event.filterCard(card, player, event));
 										},
 										chooseButton: {
@@ -4355,106 +4364,74 @@ export default function () {
 									},
 								},
 							},
-							ffsizhigai: {
-								group: ["ffsizhigai_mark"],
-								trigger: {
-									player: "useCard",
-								},
-								forced: true,
-								filter(event, player) {
-									return event.skill == "ffsizhigai_sha" || event.skill == "ffsizhigai_shan"
-										|| event.skill == "ffsizhigai_tao" || event.skill == "ffsizhigai_jiu"
-								},
+							ffsizhigai:{
+								enable: ["chooseToUse"],
 								audio: "ext:重塑系列削弱版/audio:2",
-								async content(event, trigger, player) {
-									if (trigger.skill == "ffsizhigai_sha") {
-										if (player.countCards("h") > 4) {
-											await player.chooseToDiscard(player.countCards("h") - 4, true).forResult()
-										} else if (player.countCards("h") < 4) {
-											await player.drawTo(4)
-										}
-										player.removeSkill("ffsizhigai_sha")
-									} else if (trigger.skill == "ffsizhigai_shan") {
-										if (player.countCards("h") > 3) {
-											await player.chooseToDiscard(player.countCards("h") - 3, true).forResult()
-										} else if (player.countCards("h") < 3) {
-											await player.drawTo(3)
-										}
-										player.removeSkill("ffsizhigai_shan")
-									} else if (trigger.skill == "ffsizhigai_jiu") {
-										if (player.countCards("h") > 2) {
-											await player.chooseToDiscard(player.countCards("h") - 2, true).forResult()
-										} else if (player.countCards("h") < 2) {
-											await player.drawTo(2)
-										}
-										player.removeSkill("ffsizhigai_jiu")
-									} else if (trigger.skill == "ffsizhigai_tao") {
-										if (player.countCards("h") > 1) {
-											await player.chooseToDiscard(player.countCards("h") - 1, true).forResult()
-										} else if (player.countCards("h") < 1) {
-											await player.drawTo(1)
-										}
-										player.removeSkill("ffsizhigai_tao")
+								usable: 1,
+								filter: function (event, player) {
+									for (var name of lib.inpile) {
+										if (event.filterCard({ name: name, isCard: true }, player, event)) return true;
 									}
 								},
-								subSkill: {
-									"sha": {
-										enable: "chooseToUse",
-										filter(event,player){
-											return player.countCards("h") != 4
-										},
-										filterCard: () => false,
-										selectCard: -1,
-										viewAs: {
-											name: "sha",
-										},
-									},
-									"shan": {
-										enable: "chooseToUse",
-										filter(event,player){
-											return player.countCards("h") != 3
-										},
-										filterCard: () => false,
-										selectCard: -1,
-										viewAs: {
-											name: "shan",
-										},
-									},
-									"tao": {
-										filter(event,player){
-											return player.countCards("h") != 1
-										},
-										enable: "chooseToUse",
-										filterCard: () => false,
-										selectCard: -1,
-										viewAs: {
-											name: "tao",
-										},
-									},
-									"jiu": {
-										filter(event,player){
-											return player.countCards("h") != 2
-										},
-										enable: "chooseToUse",
-										filterCard: () => false,
-										selectCard: -1,
-										viewAs: {
-											name: "jiu",
-										},
-									},
-									"mark": {
-										trigger: {
-											global: ["roundStart"]
-										},
-										forced: true,
-										async content(event, trigger, player) {
-											player.addSkill("ffsizhigai_sha")
-											player.addSkill("ffsizhigai_shan")
-											player.addSkill("ffsizhigai_tao")
-											player.addSkill("ffsizhigai_jiu")
-										}
+								onChooseToUse(event) {
+									if (!game.online && !event.ffsizhigai) {
+										var list = get.inpileVCardList(info => {
+											return ["basic"].includes(info[0])
+										})
+										event.set("ffsizhigai", list);
 									}
-								}
+								},
+								chooseButton: {
+									dialog: function (event, player) {
+										const list = event.ffsizhigai;
+										return ui.create.dialog(`四知`, [list, "vcard"])
+									},
+									filter: function (button, player) {
+										return _status.event.getParent().filterCard({ name: button.link[2] }, player, _status.event.getParent());
+									},
+									backup: function (links, player) {
+										return {
+											audio: "ffsizhigai",
+											async precontent(event, trigger, player) {
+												if (links[0][2] == "sha") {
+													if (player.countCards("h") > 4) {
+														await player.chooseToDiscard(player.countCards("h") - 4, true).forResult()
+													} else if (player.countCards("h") < 4) {
+														await player.drawTo(4)
+													}
+												} else if (links[0][2] == "shan") {
+													if (player.countCards("h") > 3) {
+														await player.chooseToDiscard(player.countCards("h") - 3, true).forResult()
+													} else if (player.countCards("h") < 3) {
+														await player.drawTo(3)
+													}
+												} else if (links[0][2] == "jiu") {
+													if (player.countCards("h") > 2) {
+														await player.chooseToDiscard(player.countCards("h") - 2, true).forResult()
+													} else if (player.countCards("h") < 2) {
+														await player.drawTo(2)
+													}
+												} else if (links[0][2] == "tao") {
+													if (player.countCards("h") > 1) {
+														await player.chooseToDiscard(player.countCards("h") - 1, true).forResult()
+													} else if (player.countCards("h") < 1) {
+														await player.drawTo(1)
+													}
+												}												
+											},
+											filterCard: () => false,
+											position: "h",
+											selectCard: -1,
+											popname: true,
+											viewAs: { name: links[0][2], nature: links[0][3], isCard: true, },
+										}
+									},
+								},
+								hiddenCard: function (player, name) {
+									if (!lib.inpile.includes(name)) return false;
+									var type = get.type2(name);
+									return ["basic"].includes(type);
+								},
 							},
 							ffzhengqinggai: {
 								trigger: {
@@ -12130,6 +12107,7 @@ export default function () {
 											var tar = game.filterPlayer(function (target) {
 												return target.hasSkill('ffwuwang');
 											});
+											if(tar.length == 0){return false}
 											if (tar[0].getExpansions("ffjiemu").some(card => card.name == name)) {
 												return true;
 											}
@@ -12141,6 +12119,7 @@ export default function () {
 											var tar = game.filterPlayer(function (target) {
 												return target.hasSkill('ffwuwang');
 											});
+											if(tar.length == 0){return false}
 											return tar[0].getExpansions("ffjiemu").some(card => event.filterCard(card, player, event));
 										},
 										chooseButton: {
@@ -12894,14 +12873,20 @@ export default function () {
 										return "转换技，出牌阶段，你可以将一张牌当无次数限制的【杀】对所有本回合受伤过伤害的角色使用。";
 									},
 								},
-								filter(event,player){
+								onChooseToUse(event) {
 									const targets = game.players.sortBySeat().slice();
 									var tar1 = []
 									var tar2 = []
 									for (let target of targets) {
 										if(target.getHistory("damage").length > 0){tar1.push(target)}
 										else{tar2.push(target)}
-									}									
+									}
+									event.set("ffzhuni_tar1", tar1);
+									event.set("ffzhuni_tar2", tar2);	
+								},
+								filter(event,player){
+									const tar1 = event.ffzhuni_tar1
+									const tar2 = event.ffzhuni_tar2
 									if (!player.storage.ffzhuni) {
 										var tar = game.filterPlayer(function (target) {
 											return tar2.includes(target) && target != get.player();
@@ -13248,6 +13233,7 @@ export default function () {
 						"ff_sunyi",
 						"ff_xuncangai",
 						"ffsimayigai",
+						"ff_yangzhengai",
 					]
 				},
 			];
