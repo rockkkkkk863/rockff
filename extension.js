@@ -1024,7 +1024,7 @@ export default function () {
 							ffsizhao_info:"主公技，锁定技，你使用的【杀】被群势力角色助战时，此【杀】不可响应。",
 							ff_lianpo:"廉颇",
 							fffujin:"负荆",
-							fffujin_info:"锁定技，每轮开始时，你移出任意张牌，然后你摸等量张牌并失去等量体力值；每名角色的回合开始时，其可以用全部移出牌交换手牌(若为你则改为你选择一名角色的手牌)；你濒死时，获得所有移出牌并回复等量体力值。",
+							fffujin_info:"锁定技，每轮开始时，你移出任意张牌，然后你摸等量张牌并失去一点体力；每名角色出牌阶段限一次，其可以用全部手牌交换移出牌；你濒死时，你获得所有移出牌并回复等量体力。",
 							fflaoyi:"老矣",
 							fflaoyi_info:"每回合限游戏轮数次，你可以视为使用一张本轮你失去过的即时牌，然后该牌视为你未失去过。",																																																																																																																																	
 						},				
@@ -13009,16 +13009,17 @@ export default function () {
 							},
 							fffujin:{
 								trigger:{
-									global:["roundStart","phaseBegin"],
+									global:["roundStart"],
 									player:"dying",
 								},
+								global:"fffujin_global",
 								audio: "ext:重塑系列削弱版/audio:2",
 								group:"ffjiemu_ct",
 								forced:true,
 								locked: true,
 								filter(event,player){
 									if(event.triggername == "phaseBegin" || event.name == "dying"){
-										return player.getExpansions("fffujin").length > 0
+										return true
 									}else{
 										return player.countCards("he") > 0
 									}
@@ -13030,33 +13031,9 @@ export default function () {
 										if(target.getExpansions("fffujin").length > 0){
 											cardsx.push(...target.getExpansions("fffujin"))
 										}
-									}
-									if(event.triggername == "phaseBegin"){
-										if(trigger.player != player){
-											const choices = ['交换', 'cancel2'];
-											var result = await trigger.player
-												.chooseControl()
-												.set("prompt", "是否用全部手牌交换廉颇的移出牌？")
-												.set('controls', choices)
-												.forResult();
-											if (result.control == "交换") {
-												var cards = trigger.player.getCards("h")
-												await trigger.player.gain(cardsx)
-												await trigger.player.addToExpansion(player, "gain2", cards).set("gaintag", ["fffujin"]);
-											}	
-										}else{
-											var result = await player.chooseTarget()
-												.set("selectTarget", 1)
-												.set("prompt", "用全部移出牌交换一名角色的手牌")
-												.forResult();
-											if (result.bool) {
-												var cards = result.targets[0].getCards("h")
-												await result.targets[0].gain(cardsx)
-												await result.targets[0].addToExpansion(player, "gain2", cards).set("gaintag", ["fffujin"]);												
-											}
-										}																		
-									}else if(trigger.name == "dying"){
-										await player.recover(player.getExpansions("fffujin").length)
+									}																	
+									if(trigger.name == "dying"){
+										await player.recover(cardsx.length)
 										await player.gain(cardsx)
 									}else{
 										var result = await player.chooseCard({
@@ -13066,9 +13043,34 @@ export default function () {
 										if(result.bool){
 											await player.addToExpansion(player, "gain2", result.cards).set("gaintag", ["fffujin"]);
 											await player.draw(result.cards.length)
-											await player.loseHp(result.cards.length)	
+											await player.loseHp()	
 										}
 									}
+								},
+								subSkill:{
+									global:{
+										enable: "phaseUse",
+										filter(event,player){
+											return player.countCards("h") > 0
+										},
+										usable:1,
+										forceaudio: true, 
+										audio: "ext:重塑系列削弱版/audio:2",
+										manualConfirm: true,
+										prompt:"负荆：是否用全部手牌交换廉颇的移出牌？",
+										async content(event, trigger, player) {
+											const targets = get.players(null, true)
+											var cardsx = []
+											for (const target of targets) {
+												if (target.getExpansions("fffujin").length > 0) {
+													cardsx.push(...target.getExpansions("fffujin"))
+												}
+											}											
+											var cards = player.getCards("h")
+											await player.gain(cardsx)
+											await player.addToExpansion(player, "gain2", cards).set("gaintag", ["fffujin"]);											
+										},	
+									},
 								},						
 							},
 							fflaoyi:{
