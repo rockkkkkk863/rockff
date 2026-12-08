@@ -15,7 +15,7 @@ export default function () {
 				//史诗
 				var pj_s = [
 					"ffwangcangai","ff_liuan_gai","ff_menghuogai","ff_zhuronggai","ff_zhangjinyungai","ff_luxungai","ffmihenggai","ffyangbiaogai","ff_sp_liubei_gai","ff_liuhuigai",
-					"ff_mengchangjun","ffsp_xuyougai","ff_yujigai","ff_jiananfeng_gai","ffsimayigai","ff_zhaoshe","ff_wangguanggai","ff_hanshaogai","ffweiyangai","ff_sunyi"
+					"ff_mengchangjun","ffsp_xuyougai","ff_yujigai","ff_jiananfeng_gai","ffsimayigai","ff_zhaoshe","ff_wangguanggai","ff_hanshaogai","ffweiyangai","ff_sunyi","ff_zhaokuo",
 				];
 				//精品
 				var pj_a = [
@@ -594,13 +594,13 @@ export default function () {
 								skills: ['fffujin', "fflaoyi"],
 								img: "extension/重塑系列削弱版/pic/ff_lianpo.jpg",									
 							},
-							/*ff_zhaokuo:{
+							ff_zhaokuo:{
 								sex: 'male',
 								group: 'qun',
 								hp: 4,
-								skills: ['fftanbing', "ffyiyan"],
+								skills: ['fftanbing', "ffyiyan","ban"],
 								img: "extension/重塑系列削弱版/pic/ff_zhaokuo.jpg",	
-							},*/																																																																																																																																						
+							},																																																																																																																																						
 						},																	
 						translate: {
 							csxl2: "重塑系列削弱版",
@@ -1033,7 +1033,13 @@ export default function () {
 							fffujin:"负荆",
 							fffujin_info:"锁定技，每轮开始时，你移出任意张牌，然后你摸等量张牌并失去一点体力；每名角色出牌阶段限一次，其可以用全部手牌交换移出牌；你濒死时，你获得所有移出牌并回复等量体力。",
 							fflaoyi:"老矣",
-							fflaoyi_info:"每回合限游戏轮数次，你可以视为使用一张本轮你失去过的即时牌，然后该牌视为你未失去过。",																																																																																																																																	
+							fflaoyi_info:"每回合限游戏轮数次，你可以视为使用一张本轮你失去过的即时牌，然后该牌视为你未失去过。",
+							ff_zhaokuo:"赵括",
+							fftanbing:"谈兵",
+							fftanbing_info:"锁定技，你使用牌不能【随机应变】。你的非两侧手牌仅能当两侧即时牌使用。你不能因技能外的方式调整手牌。",
+							ffyiyan:"易言",
+							ffyiyan_info:"出牌阶段，你可以摸两张牌并调整手牌顺序，然后此技能失效直到你失去所有因此获得的牌。",
+							ban:"谈兵",																																																																																																																																	
 						},				
 						skill: {
 							//李儒
@@ -4364,66 +4370,53 @@ export default function () {
 									},
 								},
 							},
-							ffsizhigai:{
+							ffsizhigai: {
 								enable: ["chooseToUse"],
 								audio: "ext:重塑系列削弱版/audio:2",
 								usable: 1,
+								group: ["ffsizhigai_hanshu"],
 								filter: function (event, player) {
-									for (var name of lib.inpile) {
-										if (event.filterCard({ name: name, isCard: true }, player, event)) return true;
+									for (var info of lib.skill.ffsizhigai.getList()) {
+										if (event.filterCard({ name: info[2], nature: info[3], isCard: true }, player, event)) return true;
 									}
+									return false;
 								},
-								onChooseToUse(event) {
-									if (!game.online && !event.ffsizhigai) {
-										var list = get.inpileVCardList(info => {
-											return ["basic"].includes(info[0])
-										})
-										event.set("ffsizhigai", list);
-									}
+								getList: function () {
+									return get.inpileVCardList(info => {
+										return ["basic"].includes(info[0]);
+									});
+								},
+								getNum: function (name) {
+									var nums = { sha: 4, shan: 3, jiu: 2, tao: 1 };
+									return nums[name];
 								},
 								chooseButton: {
 									dialog: function (event, player) {
-										const list = event.ffsizhigai;
-										return ui.create.dialog(`四知`, [list, "vcard"])
+										return ui.create.dialog(`四知`, [lib.skill.ffsizhigai.getList(), "vcard"])
 									},
 									filter: function (button, player) {
-										return _status.event.getParent().filterCard({ name: button.link[2] }, player, _status.event.getParent());
+										var parent = _status.event.getParent();
+										return parent.filterCard({ name: button.link[2], nature: button.link[3], isCard: true }, player, parent);
+									},
+									filterOk: function () {
+										return ui.selected.buttons.length > 0;
 									},
 									backup: function (links, player) {
+										var link = (links && links[0]) || [];
+										if (!link[2]) {
+											return {
+												audio: "ffsizhigai",
+												filterCard: () => false,
+												selectCard: -1,
+												viewAs: { name: "sha", isCard: true },
+											}
+										}
 										return {
 											audio: "ffsizhigai",
-											async precontent(event, trigger, player) {
-												if (links[0][2] == "sha") {
-													if (player.countCards("h") > 4) {
-														await player.chooseToDiscard(player.countCards("h") - 4, true).forResult()
-													} else if (player.countCards("h") < 4) {
-														await player.drawTo(4)
-													}
-												} else if (links[0][2] == "shan") {
-													if (player.countCards("h") > 3) {
-														await player.chooseToDiscard(player.countCards("h") - 3, true).forResult()
-													} else if (player.countCards("h") < 3) {
-														await player.drawTo(3)
-													}
-												} else if (links[0][2] == "jiu") {
-													if (player.countCards("h") > 2) {
-														await player.chooseToDiscard(player.countCards("h") - 2, true).forResult()
-													} else if (player.countCards("h") < 2) {
-														await player.drawTo(2)
-													}
-												} else if (links[0][2] == "tao") {
-													if (player.countCards("h") > 1) {
-														await player.chooseToDiscard(player.countCards("h") - 1, true).forResult()
-													} else if (player.countCards("h") < 1) {
-														await player.drawTo(1)
-													}
-												}												
-											},
 											filterCard: () => false,
-											position: "h",
 											selectCard: -1,
 											popname: true,
-											viewAs: { name: links[0][2], nature: links[0][3], isCard: true, },
+											viewAs: { name: link[2], nature: link[3], isCard: true },
 										}
 									},
 								},
@@ -4431,6 +4424,28 @@ export default function () {
 									if (!lib.inpile.includes(name)) return false;
 									var type = get.type2(name);
 									return ["basic"].includes(type);
+								},
+								subSkill: {
+									hanshu: {
+										sub: true,
+										silentForce: true,
+										trigger: {
+											player: "useCard",
+										},
+										filter: function (event, player) {
+											if (event.skill != "ffsizhigai_backup" || !event.card) return false;
+											return typeof lib.skill.ffsizhigai.getNum(event.card.name) == "number";
+										},
+										async content(event, trigger, player) {
+											var num = lib.skill.ffsizhigai.getNum(trigger.card.name);
+											var hand = player.countCards("h");
+											if (hand > num) {
+												await player.chooseToDiscard("h", hand - num, true);
+											} else if (hand < num) {
+												await player.drawTo(num);
+											}
+										},
+									},
 								},
 							},
 							ffzhengqinggai: {
@@ -6637,7 +6652,7 @@ export default function () {
 								audio: "clanyunshen",
 								group: ["ffweishengai_mark", "ffweishengai_mark2"],
 								filter: function (event, player) {
-									if (player.countCards("hes") < 2) {
+									if (player.countCards("hes") == 0 ) {
 										return false
 									}
 									for (var name of lib.inpile) {
@@ -13131,7 +13146,131 @@ export default function () {
 										"_priority": 1,										
 									},
 								},																	
-							},							
+							},
+							fftanbing: {
+								enable: ["chooseToUse"],
+								audio: "ext:重塑系列削弱版/audio:2",
+								getPrintType: function (name) {
+									if (!lib.inpile.includes(name)) return null;
+									var type = get.type2(name);
+									return ["basic", "trick"].includes(type) ? type : null;
+								},
+								filter: function (event, player) {
+									const cards = player.getCards("h");
+									if (cards.length < 3) return false;
+									var list = [cards[0], cards[cards.length - 1]];
+									return list.some(function (card) {
+										var name = get.name(card);
+										if (!lib.skill.fftanbing.getPrintType(name)) return false;
+										return event.filterCard({ name: name, cards: [card], isCard: false }, player, event);
+									});
+								},
+								chooseButton: {
+									dialog: function (event, player) {
+										const cards = player.getCards("h");
+										var list = [];
+										if (cards.length) {
+											[cards[0], cards[cards.length - 1]].forEach(function (card) {
+												var name = get.name(card);
+												var type = lib.skill.fftanbing.getPrintType(name);
+												if (!type) return;
+												var button = [type, "", name];
+												var nature = get.nature(card);
+												if (nature) button[3] = nature;
+												list.push(button);
+											});
+										}
+										return ui.create.dialog(`谈兵`, [list, "vcard"])
+									},
+									filter: function (button, player) {
+										var name = button && button.link ? button.link[2] : null;
+										if (!lib.skill.fftanbing.getPrintType(name)) return false;
+										return _status.event.getParent().filterCard({ name: name }, player, _status.event.getParent());
+									},
+									filterOk: function () {
+										return ui.selected.buttons.length > 0;
+									},
+									backup: function (links, player) {
+										var link = (links && links[0]) || [];
+										return {
+											audio: "fftanbing",
+											filterCard: function (card, player) {
+												const hand = player.getCards("h");
+												if (hand.length < 3) return false;
+												return card != hand[0] && card != hand[hand.length - 1];
+											},
+											position: "h",
+											selectCard: 1,
+											popname: true,
+											viewAs: { name: link[2] || "sha", nature: link[3], isCard: true, },
+										}
+									},
+								},
+								hiddenCard: function (player, name) {
+									return !!lib.skill.fftanbing.getPrintType(name);
+								},
+								mod: {
+									cardEnabled(card, player) {
+										if (!card || !player) return;
+										const evt = _status.event;
+										if (evt && typeof evt.skill == "string" && evt.skill.indexOf("fftanbing") == 0) return;
+										const hand = player.getCards("h");
+										if (!hand.length) return;
+										const info = lib.skill.dcjianying;
+										const last = info && info.getLastUsed ? info.getLastUsed(player) : null;
+										if (last && last.card && get.name(card) == get.name(last.card)) {
+											return false
+										}
+										const used = card.cards && card.cards.length ? card.cards : hand.includes(card) ? [card] : null;
+										if (!used) return;
+										if (used[0] == hand[0] || used[0] == hand[hand.length - 1]) {
+											return true
+										}
+										return false
+									},
+								},
+							},
+							ffyiyan:{
+								enable: "phaseUse",
+								filter(event2, player2) {
+									return player2.countCards("h") > 1 && player2.getCards("h",card => card.hasGaintag("易言")).length == 0;
+								},
+								lose: false,
+								discard: false,
+								audio: "ext:重塑系列削弱版/audio:2",
+								prompt: "整理手牌顺序",
+								async content(event2, trigger2, player2) {
+									player2.removeSkill("ban")
+									event2.getParent(2).goto(0);
+									const draw = player2.draw(2);
+									draw.gaintag.add("易言");
+									await draw;
+									var cards = player2.getCards("h")
+									const next = player2.chooseToMove("易言：请整理手牌顺序", true);
+									next.set("list", [["手牌", cards]]);
+									const result = await next.forResult();
+									if (!result || !result.bool) {
+										return;
+									}
+									let hs = result.moved[0].reverse();
+									player2.sortHandcardOL(hs);
+									player2.addSkill("ban")														
+								},
+								"_priority": 0,
+							},
+							ban: {
+								charlotte: true,
+								mark: true,
+								intro: {
+									content: "不能整理手牌",
+								},
+								ai: {
+									noSortCard: true,
+								},
+								marktext: "谈",
+								sub: true,
+								"_priority": 0,
+							},														
 						},
 					};					
 					/*if(lib.device||lib.node){
@@ -13234,6 +13373,7 @@ export default function () {
 						"ff_xuncangai",
 						"ffsimayigai",
 						"ff_yangzhengai",
+						"ff_zhaokuo",
 					]
 				},
 			];
