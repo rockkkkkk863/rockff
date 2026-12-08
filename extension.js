@@ -715,7 +715,7 @@ export default function () {
 							ffzhangqiugai_info: "每名角色限一次，其可以将手牌与牌堆顶三张牌交换，视为对你使用一张【桃】或【杀】。",
 							ff_beimihugai: "卑弥呼",
 							ffyaohuogai: "妖惑",
-							ffyaohuogai_info: "当一名角色使用牌指定目标时，你可以移去一张蓄谋牌，然后该牌视为移去的牌结算且目标不变。",
+							ffyaohuogai_info: "每回合限两次，当一名角色使用牌指定目标时，你可以移去一张蓄谋牌，然后该牌视为移去的牌结算且目标不变。",
 							fftianzhaogai: "天照",
 							fftianzhaogai_info: "结束阶段或当你受到伤害后，你可以重铸任意张牌，然后选择一项1.用重铸的牌蓄谋2.用牌堆顶重铸牌数张牌蓄谋3.用手牌交换蓄谋牌。",
 							fffengshan:"封禅",
@@ -960,7 +960,7 @@ export default function () {
 							ffduiyuangai_info:"锁定技，转换技，当你受到伤害后，阳：你发动一次“间书”；阴：你使用一张不因使用而进入中央区的牌。否则你失去一个技能直到回合结束。",	
 							ff_sunyi:"孙翊",
 							ffqlxuezao:"血躁",
-							ffqlxuezao_info:"锁定技，转换技，你于出牌阶段内使用牌时，阳：失去1点体力，然后将手牌摸至体力值；阴：回复1点体力，然后将手牌弃至体力值。",
+							ffqlxuezao_info:"锁定技，转换技，你于出牌阶段内使用牌时，阳：失去1点体力，然后将手牌摸至体力上限；阴：回复1点体力，然后将手牌弃至体力值。",
 							ffqlxiaozhen:"骁阵",
 							ffqlxiaozhen_info:"昂扬技，出牌阶段，你可以弃置任意张牌并令你使用的下等量张牌无次数和距离限制，然后你删除或恢复〖血躁〗的一项直到本回合结束。激昂：使用两张牌。",	
 							ff_yanwen_gai: "阎温",
@@ -1024,7 +1024,7 @@ export default function () {
 							ffxianshi_info:"你体力值变化过的阶段结束时，你可以视为使用一张未以此法使用过的基本牌或普通锦囊牌。",
 							ff_yuanshao:"袁绍",
 							ffzhuni:"诛逆",
-							ffzhuni_info:"转换技，出牌阶段，你可以将一张牌当无次数限制的【杀】对所有①本回合未受到过伤害的角色②本回合受伤过伤害的角色使用。",
+							ffzhuni_info:"转换技，出牌阶段，你可以将一张牌当无次数限制的【杀】对所有①未受伤的角色②已受伤的角色使用。",
 							ffshenli:"神离",
 							ffshenli_info:"锁定技，你使用的【杀】所有角色可同时助战：令此杀的目标-1。",	
 							ffsizhao:"思召",
@@ -3911,6 +3911,7 @@ export default function () {
 								trigger: {
 									global: "useCard",
 								},
+								usable:2,
 								filter(event, player) {
 									return event.targets.length > 0 && event.getParent(1).name != "ffyaohuogai" &&
 										player.countCards("j", card => {
@@ -11274,9 +11275,9 @@ export default function () {
 									content(_1, player, skill) {
 										const list = player.getStorage(skill);
 										if (list?.length && list[0] === "yin") {
-											return "锁定技，转换技，你于出牌阶段内使用牌时，回复1点体力，然后将手牌弃至体力值（未以此法失去牌则弃置两张牌）。";
+											return "锁定技，转换技，你于出牌阶段内使用牌时，回复1点体力，然后将手牌弃至体力值。";
 										}
-										return "锁定技，转换技，你于出牌阶段内使用牌时，失去1点体力，然后将手牌摸至体力值（未以此法获得牌则摸两张牌）。";
+										return "锁定技，转换技，你于出牌阶段内使用牌时，失去1点体力，然后将手牌摸至体力上限。";
 									},
 								},
 								filter(event, player) {
@@ -11299,7 +11300,7 @@ export default function () {
 										}*/
 									} else {
 										await player.loseHp();
-										const num = Math.max(0, player.getHp() - player.countCards("h"));
+										const num = Math.max(0, player.maxHp - player.countCards("h"));
 										if (num > 0) {
 											await player.draw(num);
 										}
@@ -11348,7 +11349,7 @@ export default function () {
 													"骁阵：选择删去【血躁】的一个分支",
 													[
 														[
-															["yang", "<span class='firetext'>锁定技，转换技，你于出牌阶段内使用牌时，失去1点体力，然后将手牌摸至体力值。</span>"],
+															["yang", "<span class='firetext'>锁定技，转换技，你于出牌阶段内使用牌时，失去1点体力，然后将手牌摸至体力上限。</span>"],
 															["yin", "<span class='bluetext'>锁定技，转换技，你于出牌阶段内使用牌时，回复1点体力，然后将手牌弃至体力值。</span>"],
 														],
 														"textbutton",
@@ -12883,33 +12884,20 @@ export default function () {
 								intro: {
 									content(storage, player, skill) {
 										if (player.storage.ffdenglougai == true) {
-											return "转换技，出牌阶段，你可以将一张牌当无次数限制的【杀】对所有本回合未受到过伤害的角色使用。";
+											return "转换技，出牌阶段，你可以将一张牌当无次数限制的【杀】对所有未受伤角色使用。";
 										}
-										return "转换技，出牌阶段，你可以将一张牌当无次数限制的【杀】对所有本回合受伤过伤害的角色使用。";
+										return "转换技，出牌阶段，你可以将一张牌当无次数限制的【杀】对所有已受伤角色使用。";
 									},
 								},
-								onChooseToUse(event) {
-									const targets = game.players.sortBySeat().slice();
-									var tar1 = []
-									var tar2 = []
-									for (let target of targets) {
-										if(target.getHistory("damage").length > 0){tar1.push(target)}
-										else{tar2.push(target)}
-									}
-									event.set("ffzhuni_tar1", tar1);
-									event.set("ffzhuni_tar2", tar2);	
-								},
 								filter(event,player){
-									const tar1 = event.ffzhuni_tar1
-									const tar2 = event.ffzhuni_tar2
 									if (!player.storage.ffzhuni) {
 										var tar = game.filterPlayer(function (target) {
-											return tar2.includes(target) && target != get.player();
+											return target.hp == target.maxHp && target != get.player();
 										}).length;
 										return tar > 0 && player.countCards("hes") > 0
 									}else{
 										var tar = game.filterPlayer(function (target) {
-											return tar1.includes(target) && target != get.player();
+											return target.hp != target.maxHp && target != get.player();
 										}).length;
 										return tar > 0 && player.countCards("hes") > 0
 									}									
@@ -12918,22 +12906,22 @@ export default function () {
 								enable: "phaseUse",
 								async content(event, trigger, player) {
 									await player.changeZhuanhuanji("ffzhuni");
-									const targets = game.players.sortBySeat().slice();
+									/*const targets = game.players.sortBySeat().slice();
 									var tar1 = []
 									var tar2 = []
 									for (let target of targets) {
 										if(target.getHistory("damage").length > 0){tar1.push(target)}
 										else{tar2.push(target)}
-									}
+									}*/
 									var result = await player.chooseCard(1,"hes",true).forResult();
 									if (player.storage.ffzhuni) {
 										var tar = game.filterPlayer(function (target) {
-											return tar2.includes(target) && target != get.player();
+											return target.hp == target.maxHp && target != get.player();
 										});
 										await player.useCard(result.cards,{name:"sha"},tar,true,false)
 									}else{
 										var tar = game.filterPlayer(function (target) {
-											return tar1.includes(target) && target != get.player();
+											return target.hp != target.maxHp && target != get.player();
 										});
 										await player.useCard(result.cards,{name:"sha"},tar,true,false)
 									}
@@ -13124,7 +13112,6 @@ export default function () {
 								},
 								hiddenCard: function (player, name) {
 									if (!lib.inpile.includes(name)) return false;
-									if(!player.getStorage("fflaoyi").includes(name)) return false
 									var type = get.type2(name);
 									return ["basic","trick"].includes(type);
 								},

@@ -1,6 +1,6 @@
 {
-  "version": "v2.0.4",
-  "update": "v2.0.4新增武将袁绍、廉颇、赵括、荀彧二号，增强贾诩、荀粲，削弱刘备、陆绩、魏延、孙翊、司马懿、杨震，调整卑弥呼",
+  "version": "v2.0.5",
+  "update": "v2.0.5新增武将袁绍、廉颇、赵括、荀彧二号，增强贾诩、荀粲，削弱刘备、陆绩、魏延、孙翊、司马懿、杨震、卑弥呼",
   "files": {
     "audio/ffbaoshu1.mp3": "44f4bb29fb5f7ec610e138272226fd799b4a598d",
     "audio/ffbaoshu2.mp3": "986ca3b5e8a73626bac12b64b6585f5cec269e85",
@@ -105,8 +105,8 @@
     "audio/ffzhangqiugai2.mp3": "5b044a1600e5d8138708c033a4a70b80c3f8f520",
     "audio/ffzhenliegai1.mp3": "1f0070d00cfce073a16da0db90371481a8a59f46",
     "audio/ffzhenliegai2.mp3": "1b52f4db27d418e62a9f98eac3151d66e137ee8e",
-    "extension.js": "0663d72c52c9fa1b8ab70019c2a242bb017b8825",
-    "genManifest.js": "e507cfb65396475a866680122e716b4334d156f0",
+    "extension.js": "f1bf144af2c31d5c6880a899a6102db29c86233d",
+    "genManifest.js": "587a40495903bbdb6288038dffc0dbd5effb5554",
     "info.json": "04cfb769a7406f43941172d8117317da32203171",
     "LICENSE": "8624bcdae55baeef00cd11d5dfcfa60f68710a02",
     "pic/ffbeimihugai.jpg": "9c6f02a60ebed68ef38288b009b97501fdfb487f",
