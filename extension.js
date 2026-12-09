@@ -505,7 +505,7 @@ export default function () {
 							ff_sunyi:{
 								sex: 'male',
 								group: 'wu',
-								hp: 5,
+								hp: 4,
 								skills: ['ffqlxuezao',"ffqlxiaozhen"],
 								img: "extension/重塑系列削弱版/pic/ffsunyi.jpg",															
 							},	
@@ -590,7 +590,7 @@ export default function () {
 							ff_lianpo:{
 								sex: 'male',
 								group: 'qun',
-								hp: 6,
+								hp: 4,
 								skills: ['fffujin', "fflaoyi"],
 								img: "extension/重塑系列削弱版/pic/ff_lianpo.jpg",									
 							},
@@ -600,7 +600,14 @@ export default function () {
 								hp: 4,
 								skills: ['fftanbing', "ffyiyan","ban"],
 								img: "extension/重塑系列削弱版/pic/ff_zhaokuo.jpg",	
-							},																																																																																																																																						
+							},
+							ff_limu:{
+								sex: 'male',
+								group: 'qun',
+								hp: 6,
+								skills: ['ffkaoniu', "ffzongmu"],
+								img: "extension/重塑系列削弱版/pic/ff_limu.jpg",									
+							}																																																																																																																																						
 						},																	
 						translate: {
 							csxl2: "重塑系列削弱版",
@@ -1032,7 +1039,7 @@ export default function () {
 							ffsizhao_info:"主公技，锁定技，你使用的【杀】被群势力角色助战时，此【杀】不可响应。",
 							ff_lianpo:"廉颇",
 							fffujin:"负荆",
-							fffujin_info:"锁定技，每轮开始时，你移出任意张牌，然后你摸等量张牌并失去一点体力；每名角色出牌阶段限一次，其可以用全部手牌交换移出牌；你濒死时，你获得所有移出牌并回复等量体力。",
+							fffujin_info:"其他角色的出牌阶段限一次，其可以令你选择是否与其交换手牌，然后因此获得牌少的角色摸两张牌。",
 							fflaoyi:"老矣",
 							fflaoyi_info:"每回合限游戏轮数次，你可以视为使用一张本轮你失去过的即时牌，然后该牌视为你未失去过。",
 							ff_zhaokuo:"赵括",
@@ -1040,7 +1047,12 @@ export default function () {
 							fftanbing_info:"锁定技，你使用牌不能【随机应变】。你的非两侧手牌仅能当两侧即时牌使用。你不能因技能外的方式调整手牌。",
 							ffyiyan:"易言",
 							ffyiyan_info:"出牌阶段，你可以摸一张牌并调整手牌顺序，然后此技能失效直到你失去因此获得的牌。",
-							ban:"谈兵",																																																																																																																																	
+							ban:"谈兵",
+							ff_limu:"李牧",
+							ffkaoniu:"犒牛",
+							ffkaoniu_info:"连招技(受伤+受伤+受伤)，将首个非受伤项替换为任意类型，然后获得每项对应类型的各一张牌。(至多获得两张)",
+							ffzongmu:"纵牧",
+							ffzongmu_info:"出牌阶段，你可以重铸任意名角色区域内共计5张牌，其中的【杀】对你指定的一名角色使用，若不为你，此技能本回合失效。",
 						},				
 						skill: {
 							//李儒
@@ -12969,6 +12981,46 @@ export default function () {
 								},								
 							},
 							fffujin:{
+								global:"fffujin_global",
+								audio: "ext:重塑系列削弱版/audio:2",
+								subSkill:{
+									global:{
+										enable: "phaseUse",
+										usable:1,
+										filter(event,player){
+											var tar = game.filterPlayer(function (target) {
+												return target.hasSkill('fffujin');
+											});													
+											return _status.currentPhase != tar[0];
+										},
+										forceaudio: true, 
+										audio: "ext:重塑系列削弱版/audio:2",
+										manualConfirm: true,
+										prompt:"负荆：是否令廉颇与你交换手牌？",
+										async content(event, trigger, player) {
+											var tar = game.filterPlayer(function (target) {
+												return target.hasSkill('fffujin');
+											});											
+											const choices = ['交换', 'cancel2'];
+											var result = await tar[0]
+												.chooseControl()
+												.set('controls', choices)
+												.forResult();
+											if (result.control == "交换") {
+												await player.swapHandcards(tar[0])
+												if(player.countCards("h") <= tar[0].countCards("h")){
+													await player.draw(2)
+												}
+												if(tar[0].countCards("h") <= player.countCards("h")){
+													tar[0].logSkill("fffujin", tar[0], null, null);
+													await tar[0].draw(2)
+												}												
+											}										
+										},	
+									},									
+								}
+							},
+							/*fffujin:{
 								trigger:{
 									global:["roundStart"],
 									player:"dying",
@@ -13033,7 +13085,7 @@ export default function () {
 										},	
 									},
 								},						
-							},
+							},*/
 							fflaoyi:{
 								enable: "chooseToUse",
 								audio: "ext:重塑系列削弱版/audio:2",
@@ -13042,33 +13094,60 @@ export default function () {
             						return game.roundNumber;
         						},
 								filter: function (event, player) {
-    								return player.getStorage("fflaoyi").some(function (name) {
-        								if (!lib.inpile.includes(name)) return false;
-        								if (!["basic", "trick"].includes(get.type2(name))) return false;
-        								return event.filterCard({ name: name, isCard: false }, player, event);
-    								});
+									var list = event.fflaoyi;
+									if (!list) {
+										var cards = player.getStorage("fflaoyi");
+										list = get.inpileVCardList(function (info) {
+											return ["basic", "trick"].includes(get.type2(info[2])) && cards.includes(info[2]);
+										});
+									}
+									return list.some(function (info) {
+										try {
+											return event.filterCard({ name: info[2], nature: info[3], isCard: false }, player, event);
+										} catch (e) {
+											return true;
+										}
+									});
 								},
 								onChooseToUse(event) {
-									if (!game.online && !event.fflaoyi) {
+									if (!event.fflaoyi) {
 										const player = get.player()
 										var list = get.inpileVCardList(info => {
-											return ["basic","trick"].includes(info[0]) && player.getStorage("fflaoyi").includes(info[2])
+											return ["basic","trick"].includes(get.type2(info[2])) && player.getStorage("fflaoyi").includes(info[2])
 										})
 										event.set("fflaoyi", list);
 									}
 								},
 								chooseButton: {
 									dialog: function (event, player) {
-										const list = event.fflaoyi;
+										var list = event.fflaoyi;
+										if (!list) {
+											var cards = player.getStorage("fflaoyi");
+											list = get.inpileVCardList(function (info) {
+												return ["basic", "trick"].includes(get.type2(info[2])) && cards.includes(info[2]);
+											});
+										}
 										return ui.create.dialog(`老矣`, [list, "vcard"])
 									},
 									filter: function (button, player) {
-										return _status.event.getParent().filterCard({ name: button.link[2] }, player, _status.event.getParent());
+										try {
+											var evt = _status.event.getParent();
+											return evt.filterCard({ name: button.link[2] }, player, evt);
+										} catch (e) {
+											return true;
+										}
 									},
 									backup: function (links, player) {
 										return {
 											async precontent(event, trigger, player) {
-												var name = links[0][2];
+												var name;
+												if (event.result && event.result.links && event.result.links.length) {
+													name = event.result.links[0][2];
+												} else if (event.result && event.result.skill) {
+													var backup = lib.skill[event.result.skill + "_backup"];
+													if (backup && backup.viewAs) name = backup.viewAs.name;
+												}
+												if (!name) return;
 												var cards = player.getStorage("fflaoyi").filter(function(item) {
 													return item !== name
 												});
@@ -13118,8 +13197,12 @@ export default function () {
 								filter: function (event, player) {
 									const cards = player.getCards("h");
 									if (cards.length < 3) return false;
+									for (var i = 1; i < cards.length - 1; i++) {
+										if (cards[i].storage) delete cards[i].storage.fftanbing_used;
+									}
 									var list = [cards[0], cards[cards.length - 1]];
 									return list.some(function (card) {
+										if (card.storage && card.storage.fftanbing_used) return false;
 										var name = get.name(card);
 										if (!lib.skill.fftanbing.getPrintType(name)) return false;
 										return event.filterCard({ name: name, cards: [card], isCard: false }, player, event);
@@ -13128,9 +13211,13 @@ export default function () {
 								chooseButton: {
 									dialog: function (event, player) {
 										const cards = player.getCards("h");
+										for (var i = 1; i < cards.length - 1; i++) {
+											if (cards[i].storage) delete cards[i].storage.fftanbing_used;
+										}
 										var list = [];
 										if (cards.length) {
 											[cards[0], cards[cards.length - 1]].forEach(function (card) {
+												if (card.storage && card.storage.fftanbing_used) return;
 												var name = get.name(card);
 												var type = lib.skill.fftanbing.getPrintType(name);
 												if (!type) return;
@@ -13152,6 +13239,16 @@ export default function () {
 									},
 									backup: function (links, player) {
 										var link = (links && links[0]) || [];
+										var name2 = link[2] || "sha";
+										var hs = player.getCards("h");
+										for (var i = 0; i < hs.length; i++) {
+											if (i != 0 && i != hs.length - 1) continue;
+											if (get.name(hs[i]) != name2) continue;
+											if (hs[i].storage && hs[i].storage.fftanbing_used) continue;
+											hs[i].storage = hs[i].storage || {};
+											hs[i].storage.fftanbing_used = true;
+											break;
+										}
 										return {
 											audio: "fftanbing",
 											filterCard: function (card, player) {
@@ -13230,7 +13327,245 @@ export default function () {
 								marktext: "谈",
 								sub: true,
 								"_priority": 0,
-							},														
+							},
+							ffkaoniu:{
+								trigger: {
+									player: ["damageAfter","useCardAfter"],
+									global: "phaseBefore",
+								},
+								mark: true,
+								popup:false,
+								audio: "ext:重塑系列削弱版/audio:2",
+								intro: {
+									name: "当前连招",
+									content: function (storage, player) {
+										if (player.getStorage("ffkaoniu").length > 0) {
+											var step = player.getStorage("ffkaoniu")
+											var show1 = step.map(item => item == "basic" ? "基本牌" : item)
+											var show2 = show1.map(item => item == "trick" ? "锦囊牌" : item)
+											var show = show2.map(item => item == "equip" ? "装备牌" : item)
+											return `当前连招：${show.join("+")}`;
+										} else {
+											return;
+										}
+									},
+								},
+								marktext: "犒",								
+								filter(event,player){
+									var num = player.countMark("ffkaoniu_mark")
+									var step = player.getStorage("ffkaoniu")
+									if(event.name == "damage"){
+										return step[num] == "受伤"
+									}else if(event.name == "useCard"){
+										return true
+									}else{
+										return game.phaseNumber == 0
+									}
+								},
+								forced:true,
+								async content(event, trigger, player) {
+									if(trigger.name == "phase"){
+										player.setStorage("ffkaoniu",["受伤","受伤","受伤"])
+									}else{
+										var num1 = player.countMark("ffkaoniu_mark")
+										var step = player.getStorage("ffkaoniu")
+										if(trigger.name == "damage"){
+											player.addMark("ffkaoniu_mark",trigger.num)
+										}else{
+											player.addMark("ffkaoniu_mark",1)
+										}
+										if(trigger.name == "useCard" && get.type2(trigger.card) != step[num1]){
+											player.setMark("ffkaoniu_mark",0)
+										}
+										if(player.countMark("ffkaoniu_mark") > 2){
+											player.logSkill("ffkaoniu", player, null, null);
+											const num = step.findIndex(item => item == "受伤")
+											if(num >= 0){
+												const choices = ['基本牌', '锦囊牌', "装备牌"];
+												var result = await player
+													.chooseControl()
+													.set('controls', choices)
+													.set("prompt", "犒牛：请为首项修改一个类型")
+													.forResult();
+												if (result.control == "基本牌") {
+													step[num] = "basic"
+												} else if (result.control == "锦囊牌") {
+													step[num] = "trick"
+												} else if (result.control == "装备牌") {
+													step[num] = "equip"
+												}
+											}
+											const types = step.filter(item => item !== "受伤")
+											var gets = [];
+											for (const type of types) {
+												var card1 = get.cardPile(function(card){return get.type2(card) == type && !gets.includes(card)});
+												if(card1){gets.push(card1)}
+											}
+											if(gets.length > 2){gets = gets.randomGets(2)}
+											if(gets.length){player.gain(gets,"gain2","log");}
+											player.setMark("ffkaoniu_mark",0)																					
+										}
+									}
+								},
+								subSkill:{
+									mark:{
+										mark: true,
+										intro: {
+											name: "连招进度",
+											content: function (storage, player) {
+												return 
+											},
+										},
+										marktext: "犒",											
+									}
+								}								
+							},
+							ffzongmu: {
+								enable: "phaseUse",
+								audio: "ext:重塑系列削弱版/audio:2",
+								filter(event, player) {
+									var num = 0
+									for (const target of game.players) {
+										num += target.countCards("h")
+									}
+									return num >= 5
+								},
+								filterTarget(card, player, target) {
+									return target.countCards("h") > 0
+								},
+								selectTarget: [1, 5],
+								filterOk() {
+									const targets = ui.selected.targets
+									if (targets.length == 0) {
+										return true
+									}
+									var num = 0
+									for (const target of targets) {
+										num += target.countCards("h")
+									}
+									if (num >= 5) {
+										return true
+									} else {
+										return false
+									}
+								},
+								multitarget: true,
+								prompt: "重铸任意名角色的共计5张手牌",
+								async content(event, trigger, player) {
+									var dialog = ui.create.dialog("请选择共计5张手牌进行重铸")
+									for (const target of event.targets) {
+										if (!target.countCards("h")) {
+											continue
+										}
+										dialog.add((target == player ? "你" : get.translation(target)) + "的手牌")
+										var mark = dialog.buttons.length
+										dialog.add(target.getCards("h"))
+										if (target != player) {
+											dialog.buttons.slice(mark).forEach(button => button.classList.add("infohidden"))
+										}
+									}
+									var result = await player.chooseButton(dialog, 5, true).set("ai", button => 1 + Math.random()).forResult()
+									if (!result.bool) {
+										return
+									}
+									var cards = result.links.slice(0)
+									var groups = []
+									for (const card of cards) {
+										var owner = get.owner(card)
+										var group = groups.find(item => item[0] == owner)
+										if (!group) {
+											group = [owner, []]
+											groups.push(group)
+										}
+										group[1].push(card)
+									}
+									for (const group of groups) {
+										await group[0].recast(group[1])
+									}
+									var sha = cards.filter(card => get.name(card) == "sha")
+									if (!sha.length) {
+										player.tempBanSkill("ffzongmu")
+										return
+									}
+									player.logSkill("fflimuaduio", player, null, null);
+									var result2 = await player.chooseTarget()
+										.set("selectTarget", 1)
+										.set("forced", true)
+										.set("prompt", "选择无来源【杀】的目标。")
+										.forResult()
+									var user = null
+									if (!(typeof _status != "undefined" && _status.connectMode) && typeof lib.element.Player == "function" && typeof ui.create.div == "function") {
+										var old = lib._gzhlbVirtualPlayer
+										if (old && old._gfName == "牌堆" && old.parentNode == null) {
+											user = old
+										} else {
+											try {
+												user = new lib.element.Player()
+												user.buildNode()
+												user.buildProperty()
+												user.playerid = "gf_virtual"
+												user._gfName = "牌堆"
+												user.name = "牌堆"
+												user.name1 = "牌堆"
+												user.sex = "male"
+												user.hp = user.maxHp = 1
+												user.group = "none"
+												user.identity = "nei"
+												user.side = "none"
+												user.style.display = "none"
+												user.dataset.position = (player && player.dataset && player.dataset.position) || "0"
+												user.node.avatar.classList.remove("hidden")
+												user.node.avatar.style.display = ""
+												user.getCards("hej")
+												user.countCards("h")
+												user.getStat("card")
+												user.getHistory("useCard", true)
+												user.hasSkillTag("gf_virtual")
+												user.isUnseen(0)
+												user.node.avatar.cloneNode()
+												if (get.translation(user) != "牌堆" || get.itemtype(user) != "player") {
+													user = null
+												} else {
+													get.attitude(user, player)
+													lib._gzhlbVirtualPlayer = user
+												}
+											} catch (e) {
+												user = null
+											}
+										}
+									}
+									if (!user) {
+										user = player
+									}
+									for (const card of sha) {
+										const next = user.useCard(card, result2.targets[0], false, "noai")
+										next.throw = false
+										next.line = false
+										next.nopopup = true
+										if (user === player) {
+											const oldName = player._tempTranslate
+											player._tempTranslate = "牌堆"
+											try {
+												await next
+											} finally {
+												if (oldName === undefined) {
+													delete player._tempTranslate
+												} else {
+													player._tempTranslate = oldName
+												}
+											}
+										} else {
+											await next
+										}
+									}
+									if (result2.targets[0] != player) {
+										player.tempBanSkill("ffzongmu")
+									}
+								},
+							},
+							fflimuaduio:{
+								audio: "ext:重塑系列削弱版/audio:2",
+							},											
 						},
 					};					
 					/*if(lib.device||lib.node){
@@ -13315,6 +13650,7 @@ export default function () {
 						"ff_yuanshao",
 						"ff_lianpo",
 						"ff_zhaokuo",
+						"ff_limu",
 					]
 				},
 				{
