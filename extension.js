@@ -700,7 +700,7 @@ export default function () {
 							fflanggugai_top: "狼顾-顶",
 							fflanggugai_bottom: "狼顾-底",
 							fffuzhi:"伏跖",
-							fffuzhi_info:"你可以执行首个可执行项并将一张非基本手牌当作任意基本牌使用：1.明置所有手牌。2.将手牌摸至体力上限。3.使用弃牌堆所有明置牌，然后删除本项。",
+							fffuzhi_info:"每回合限两次，你可以执行首个可执行项并将一张非基本手牌当作任意基本牌使用：1.明置所有手牌。2.将手牌摸至体力上限。3.使用弃牌堆所有明置牌，然后删除本项。",
 							ffjinghuan:"鲸桓",
 							ffjinghuan_info:"当你受到伤害时，你可以执行武将牌上的任意一项。",
 							ffsunlianggai: "孙亮",
@@ -803,7 +803,7 @@ export default function () {
 							ffduliegai_info: "出牌阶段，你可以横置并摸两张牌。然后你可以选择一张伤害牌，令一名其他角色对你使用之。",
 							ff_menghuogai: "孟获",
 							fffupangai: "复叛",
-							fffupangai_info: "每阶段限一次，当你的手牌数或体力值变化后，你可以执行一项，然后执行邻项：1.将手牌数调整至7；2.邻项数值-1；3.将体力值调整至7；4.将一种类型的所有牌当【南蛮入侵】使用。",
+							fffupangai_info: "每阶段限一次，当你的手牌数或体力值变化后，你可以执行一项，然后执行邻项：1.将手牌数调整至7；2.邻项数值-1；3.将体力值调整至7；4.将一种类型的所有牌当【南蛮入侵】使用且所有项数值-1。",
 							ffyihangai: "夷汉",
 							ffyihangai_info: "锁定技，你的第已损失体力值/体力值个阶段视为摸牌/出牌阶段。",
 							ffsp_xuyougai: "许攸",
@@ -817,7 +817,7 @@ export default function () {
 							ffmanqigai: "蛮妻",
 							ffmanqigai_info: "出牌阶段限两次，你可以交换体力值/手牌数/出杀次数其中的任意两项，然后另一项的数值-1并视为使用一张【南蛮入侵】。",
 							ffchangbiaogai: "长标",
-							ffchangbiaogai_info: "你可以如手牌般使用或打出一张中央区内的【杀】，然后你移去之。",
+							ffchangbiaogai_info: "你可以如手牌般使用一张中央区内的【杀】，然后你移去之。",
 							ff_xuexugai: "薛珝",
 							ffkuiruogai: "窥弱",
 							ffkuiruogai_info: "韵律技，每回合限一次，平：当你摸牌后，你可以分配1点伤害；仄：当你造成伤害后，你可以分配牌堆顶一张牌。因此受伤/获得牌的角色下次成为你使用牌的目标时，你对其造成1点伤害/摸一张牌。转韵：展示牌。",
@@ -5695,7 +5695,7 @@ export default function () {
 								async content(event, trigger, player) {
 									player.addTempSkill("fffupangai_used", ["phaseZhunbeiAfter", "phaseDrawAfter", "phaseJudgeAfter", "phaseUseAfter", "phaseDiscardAfter", "phaseJieshuAfter"]);
 									const fupan = player.countMark("fffupangai_mark")
-									const choiceList = [`将手牌数调整至${fupan}`, "邻项数值-1", `将体力值调整至${fupan}`, "将一种类型的所有牌当【南蛮入侵】使用"];
+									const choiceList = [`将手牌数调整至${fupan}`, "邻项数值-1", `将体力值调整至${fupan}`, "将一种类型的所有牌当【南蛮入侵】使用且所有项数值-1。"];
 									const choices = ["选项一", "选项二", "选项三", "选项四"];
 									if (player.countCards("he") == 0) {
 										choiceList[3] = '<span style="opacity:0.5">' + choiceList[3] + "</span>";
@@ -5790,6 +5790,7 @@ export default function () {
 										} else if (player.hp < player.countMark("fffupangai_mark")) {
 											player.recover(player.countMark("fffupangai_mark") - player.hp)
 										}
+										player.removeMark("fffupangai_mark", 1)
 									}
 								},
 								subSkill: {
@@ -6233,39 +6234,76 @@ export default function () {
 								},
 							},
 							ffchangbiaogai: {
-								enable: ["chooseToRespond", "chooseToUse"],
+								enable: ["chooseToUse"],
+								group:"ffchangbiaogai_remove",
 								audio: "dctanluan",
-								filterCard(card, player) {
-									return false
+								onChooseToUse(event) {
+									if (!game.online && !event.ffchangbiaogai) {
+										var cur =  _status.discarded.slice(0)
+										var cards = cur.filter(card => get.name(card) == "sha")
+										event.set("ffchangbiaogai", cards);
+									}
+								},								
+								hiddenCard(player, name) {
+									return name == "sha"
 								},
-								selectCard: -1,
-								async precontent(event, trigger, player) {
-									const cards = _status.discarded
-									for (let i = 0; i < cards.length; i++) {
-										if (get.name(cards[i]) == "sha") {
-											player.gain(cards[i])
-											player.addToExpansion(player, "give", cards[i])
-											break
+								filter: function (event, player) {
+									if (event.responded) {
+										return false;
+									}
+									const cards = event.ffchangbiaogai
+									return cards.some(card => event.filterCard(card, player, event));
+								},
+								chooseButton: {
+									dialog(event, player) {
+										const cards = event.ffchangbiaogai
+										return ui.create.dialog("长标", cards, "hidden");
+									},
+									filter(button, player) {
+										const evt = _status.event.getParent();
+										return evt.filterCard(button.link, player, evt);
+									},
+									check(button) {
+										const card = button.link,
+											player = get.player();
+										return player.getUseValue(card);
+									},
+									backup(links, player) {
+										return {
+											async precontent(event, trigger, player) {
+												var cards = lib.skill.ffchangbiaogai_backup.card
+												event.result.card.cards = cards
+												event.result.cards = cards
+											},
+											audio: "ffchangbiaogai",
+											filterCard(card) {
+												return card == lib.skill.ffchangbiaogai_backup.card;
+											},
+											selectCard: -1,
+											viewAs: links[0],
+											card: links[0],
+											position: "x",
+										};
+									},
+									prompt(links, player) {
+										return "长标：请选择" + get.translation(links[0]) + "的目标";
+									},
+								},
+								subSkill:{
+									remove:{
+										trigger:{
+											player:["useCardAfter"],
+										},
+										filter(event,player){
+											return event.skill == "ffchangbiaogai_backup"
+										},
+										forced:true,
+										popup:false,
+										async content(event, trigger, player) {
+											await player.addToExpansion(player, "gain2", trigger.cards).set("gaintag", ["ffchangbiaogai"]);
 										}
-									}
-								},
-								viewAs: {
-									name: "sha",
-									audio: "ffchangbiaogai",
-								},
-								viewAsFilter(player) {
-									const cards = _status.discarded
-									if (cards.length == 0) {
-										return false
-									}
-									for (let i = 0; i < cards.length; i++) {
-										if (get.name(cards[i]) == "sha") {
-											break;
-										} else if (i === cards.length - 1) {
-											return false
-										}
-									}
-								},
+									},
+								},																											
 							},
 							ffkuiruogai: {
 								trigger: {
@@ -9735,6 +9773,7 @@ export default function () {
 							fffuzhi: {
 								enable: ["chooseToUse"],
 								audio: "xinrenjie",
+								usable:2,
 								filter: function (event, player) {
 									if (player.getCards("h", card => get.type(card) != "basic").length == 0) {
 										return false
@@ -13666,6 +13705,7 @@ export default function () {
 						"ff_yangzhengai",
 						"ff_yanwen_gai",
 						"ff_yujigai",
+						"ff_menghuogai",
 					]
 				},
 			];
