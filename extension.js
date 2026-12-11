@@ -13248,6 +13248,14 @@ export default function () {
 							fftanbing: {
                                 enable: ["chooseToUse"],
                                 audio: "ext:重塑系列削弱版/audio:2",
+								onChooseToUse(event) {
+									if(!game.online && !event.fftanbing){
+										const player = get.player();
+                                        const info = lib.skill.dcjianying;
+                                        const last = info && info.getLastUsed ? info.getLastUsed(player) : null;
+										event.set("fftanbing", last);
+									}
+								},	
                                 getPrintType: function (name) {
                                     if (!lib.inpile.includes(name)) return null;
                                     var type = get.type2(name);
@@ -13346,8 +13354,7 @@ export default function () {
                                         if (evt && typeof evt.skill == "string" && evt.skill.indexOf("fftanbing") == 0) return;
                                         const hand = player.getCards("h");
                                         if (!hand.length) return;
-                                        const info = lib.skill.dcjianying;
-                                        const last = info && info.getLastUsed ? info.getLastUsed(player) : null;
+                                        const last = evt.fftanbing;
                                         if (last && last.card && get.name(card) == get.name(last.card)) {
                                             return false
                                         }
@@ -13452,6 +13459,9 @@ export default function () {
 										}
 										if(trigger.name == "useCard" && get.type2(trigger.card) != step[num1]){
 											player.setMark("ffkaoniu_mark",0)
+											if(get.type2(trigger.card) == step[0]){
+												player.addMark("ffkaoniu_mark",1)
+											}
 										}
 										if(player.countMark("ffkaoniu_mark") > 2){
 											player.logSkill("ffkaoniu", player, null, null);
@@ -13576,7 +13586,7 @@ export default function () {
                                         .set("prompt", "选择无来源【杀】的目标。")
                                         .forResult()
                                     var user = null
-                                    if (!(typeof _status != "undefined" && _status.connectMode) && typeof lib.element.Player == "function" && typeof ui.create.div == "function") {
+                                    if (typeof lib.element.Player == "function" && typeof ui.create.div == "function") {
                                         var old = lib._gzhlbVirtualPlayer
                                         if (old && old._gfName == "牌堆" && old.parentNode == null) {
                                             user = old
@@ -13618,6 +13628,42 @@ export default function () {
                                     }
 									if (!user) {
                                         user = player
+                                    }
+                                    if (user !== player && typeof _status != "undefined" && _status.connectMode) {
+                                        user.playerid = "gf_virtual"
+                                        game.broadcastAll(function (position, fallback) {
+                                            var heap = lib._gzhlbVirtualPlayer
+                                            if (!heap) {
+                                                try {
+                                                    heap = new lib.element.Player()
+                                                    heap.buildNode()
+                                                    heap.buildProperty()
+                                                    heap.playerid = "gf_virtual"
+                                                    heap._gfName = "牌堆"
+                                                    heap.name = "牌堆"
+                                                    heap.name1 = "牌堆"
+                                                    heap.sex = "male"
+                                                    heap.hp = heap.maxHp = 1
+                                                    heap.group = "none"
+                                                    heap.identity = "nei"
+                                                    heap.side = "none"
+                                                    heap.style.display = "none"
+                                                    heap.node.avatar.classList.remove("hidden")
+                                                    heap.node.avatar.style.display = ""
+                                                    lib._gzhlbVirtualPlayer = heap
+                                                } catch (e) {
+                                                    heap = null
+                                                }
+                                            }
+                                            if (heap) {
+                                                heap.dataset.position = position
+                                                if (lib.playerOL) {
+                                                    lib.playerOL["gf_virtual"] = heap
+                                                }
+                                            } else if (lib.playerOL && lib.playerOL[fallback]) {
+                                                lib.playerOL["gf_virtual"] = lib.playerOL[fallback]
+                                            }
+                                        }, user.dataset.position || "0", player.playerid || "")
                                     }
                                     for (const card of sha) {
                                         const next = user.useCard(card, result2.targets[0], false, "noai")
