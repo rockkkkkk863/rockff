@@ -14,13 +14,13 @@ export default function () {
 				];
 				//史诗
 				var pj_s = [
-					"ffwangcangai","ff_liuan_gai","ff_menghuogai","ff_zhuronggai","ff_zhangjinyungai","ff_luxungai","ffmihenggai","ffyangbiaogai","ff_sp_liubei_gai","ff_liuhuigai",
-					"ff_mengchangjun","ffsp_xuyougai","ff_yujigai","ff_jiananfeng_gai","ffsimayigai","ff_zhaoshe","ff_wangguanggai","ff_hanshaogai","ffweiyangai","ff_sunyi","ff_zhaokuo",
+					"ffwangcangai","ff_liuan_gai","ff_menghuogai","ff_zhuronggai","ff_zhangjinyungai","ff_luxungai","ffmihenggai","ffyangbiaogai","ff_sp_liubei_gai","ff_liuhuigai","ff_wuqi",
+					"ff_mengchangjun","ffsp_xuyougai","ff_yujigai","ff_jiananfeng_gai","ffsimayigai","ff_zhaoshe","ff_wangguanggai","ff_hanshaogai","ffweiyangai","ff_sunyi","ff_zhaokuo","ff_limu",
 				];
 				//精品
 				var pj_a = [
 					"ff_jiangweigai","ffguojiagai","ff_ruanyu_gai","ff_xuhuang_gai","ff_ruanjigai","ff_xunyuxunyougai","ffzhugelianggai","ff_sp_zhugeliang_gai","ff_puyuangai","ff_beimihugai",
-					"ff_chunshenjun","ff_leyi","ff_pingyuanjun","ff_xinlingjun","ff_yangzhengai","fflvmenggai","ff_wangyigai","ffzhangjiaogai","ff_xunyu","ff_yuanshao","ff_lianpo",
+					"ff_chunshenjun","ff_leyi","ff_pingyuanjun","ff_xinlingjun","ff_yangzhengai","fflvmenggai","ff_wangyigai","ffzhangjiaogai","ff_xunyu","ff_yuanshao","ff_lianpo","ff_pangjuan",
 				];
 				//平凡
 				var pj_b = [
@@ -614,7 +614,14 @@ export default function () {
 								hp: 4,
 								skills: ['ffwuzu', "ffgechu"],
 								img: "extension/重塑系列削弱版/pic/ff_wuqi.jpg",								
-							}																																																																																																																																						
+							},
+							ff_pangjuan:{
+								sex: 'male',
+								group: 'qun',
+								hp: 4,
+								skills: ['ffshuming', "ffwangshu"],
+								img: "extension/重塑系列削弱版/pic/ff_pangjuan.jpg",
+							},																																																																																																																																						
 						},																	
 						translate: {
 							csxl2: "重塑系列削弱版",
@@ -1066,6 +1073,11 @@ export default function () {
 							ffwuzu_info:"出牌阶段各限一次，你可以重铸一张牌或所有手牌，然后令你使用当前手牌无次数和距离限制。",
 							ffgechu:"革楚",
 							ffgechu_info:"锁定技，你失去牌后，所有角色明置全部同名牌。场上明置牌数等于1/3/5时，你选择项数次：1.弃置一名角色一张牌；2.摸一张牌；3.与一名手牌数不大于你的角色交换手牌。",
+							ff_pangjuan:"庞涓",
+							ffshuming:"竖名",
+							ffshuming_info:"每回合限一次，你可以使用或打出手牌数唯一最多角色的手牌，你可以透支之后回合的使用次数以再次发动此技能。",
+							ffwangshu:"亡树",
+							ffwangshu_info:"锁定技，你濒死时，弃置所有牌且【竖名】视为未发动过，然后你可以使用任意张牌。",
 						},				
 						skill: {
 							//李儒
@@ -4158,7 +4170,7 @@ export default function () {
 									const targets = game.players.sortBySeat().slice();
 									for (const target of targets) {
 										if(target == player){continue}
-										if(target.countCards("h",card => !card.hasGaintag("visible_ffhuanhuo")) > 0){
+										if(target.countCards("h",card => !get.is.shownCard(card)) > 0){
 											return !player.storage.ffhuanhuogai
 										}
 									}
@@ -4168,11 +4180,11 @@ export default function () {
 									player.changeZhuanhuanji("ffhuanhuogai");
 									const targets = game.players.sortBySeat().slice();
 									for (const target of targets) {
-										if(target.countCards("h",card => !card.hasGaintag("visible_ffhuanhuo")) == 0 || target == player){continue}
+										if(target.countCards("h",card => !get.is.shownCard(card)) == 0 || target == player){continue}
 										var result = await target.chooseCard()
 											.set("position", "h")
 											.set("filterCard", function (card, player, target) {
-												return !card.hasGaintag("visible_ffhuanhuo")
+												return !get.is.shownCard(card)
 											})
 											.set("selectCard", 1)
 											.set("forced", true)
@@ -13859,6 +13871,113 @@ export default function () {
 										"_priority": 1,
 									},
 								},
+							},
+							ffshuming:{
+								audio: "ext:重塑系列削弱版/audio:2",
+								mark: true,
+								intro: {
+									name: "技能失效回合数",
+									content: function (storage, player) {
+										return
+									},
+								},
+								marktext: "竖",	
+								group:"ffshuming_ban",
+								enable: ["chooseToUse", "chooseToRespond"],
+								hiddenCard(player, name) {
+									const max = game.findPlayer(current => current.isMaxHandcard(true))
+									if(!max || player.countMark("ffshuming") > 0 || max == player){return false}
+									var cards = max.getCards("h")
+									return cards.some(card => card.name == name)
+								},
+								filter: function (event, player) {
+									if (event.responded || event.ffshuming ) {
+										return false;
+									}
+									const max = game.findPlayer(current => current.isMaxHandcard(true))
+									if(!max || player.countMark("ffshuming") > 0 || max == player){return false}
+									var cards = max.getCards("h")
+									return cards.some(card => event.filterCard(card, player, event));
+								},
+								chooseButton: {
+									dialog(event, player) {
+										const max = game.findPlayer(current => current.isMaxHandcard(true))
+										var cards = max.getCards("h")
+										return ui.create.dialog("竖名", cards, "hidden");
+									},
+									filter(button, player) {
+										const evt = _status.event.getParent();
+										return evt.filterCard(button.link, player, evt);
+									},
+									check(button) {
+										const card = button.link,
+											player = get.player();
+										return player.getUseValue(card);
+									},
+									backup(links, player) {
+										return {
+											async precontent(event, trigger, player) {
+												const max = game.findPlayer(current => current.isMaxHandcard(true))
+												var cards = lib.skill.ffshuming_backup.card
+												if (event.getParent().name == "chooseToRespond") {
+													max.discard(cards)
+												} else {
+													event.result.card.cards = cards
+													event.result.cards = cards
+												}
+											},
+											audio: "ffshuming",
+											filterCard(card) {
+												return card == lib.skill.ffshuming_backup.card;
+											},
+											selectCard: -1,
+											viewAs: links[0],
+											card: links[0],
+											position: "x",
+										};
+									},
+									prompt(links, player) {
+										return "竖名：请选择" + get.translation(links[0]) + "的目标";
+									},
+								},
+								subSkill:{
+									ban:{
+										trigger:{
+											global:"phaseEnd",
+										},
+										forced:true,
+										popup:false,
+										async content(event, trigger, player) {
+											if(player.countMark("ffshuming") == 0){
+												const num = player.getHistory("useSkill",(evt) => {
+													return evt.skill == "ffshuming_backup"
+												}).length;
+												player.setMark("ffshuming",num)
+											}
+											player.removeMark("ffshuming",1)
+										}
+									}
+								}
+							},
+							ffwangshu:{
+								forced:true,
+								locked:true,
+								audio: "ext:重塑系列削弱版/audio:2",
+								trigger:{
+									player:"dying",
+								},
+								async content(event, trigger, player) {
+									player.setMark("ffshuming",0)
+									await player.discard(player.getCards("h"))
+									while(true){
+										var result = await player.chooseToUse({
+											selectCard: 1,
+											prompt: "使用一张手牌",
+											addCount: false,
+										}).forResult();
+										if(!result.bool){break}
+									}
+								},
 							},																		
 						},
 					};					
@@ -13940,12 +14059,11 @@ export default function () {
 				},
 				{
 					type: "players", data: [
-						"ff_xunyu",
-						"ff_yuanshao",
 						"ff_lianpo",
 						"ff_zhaokuo",
 						"ff_limu",
 						"ff_wuqi",
+						"ff_pangjuan",
 					]
 				},
 				{
@@ -13954,9 +14072,6 @@ export default function () {
 				},
 				{
 					type: "players", data: [
-						"ff_beimihugai",
-						"ff_sunyi",
-						"ff_xuncangai",
 						"ffsimayigai",
 						"ff_yangzhengai",
 						"ff_yanwen_gai",
