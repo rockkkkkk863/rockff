@@ -738,7 +738,7 @@ export default function () {
 							ffyaohuogai: "妖惑",
 							ffyaohuogai_info: "每回合限两次，当一名角色使用牌指定目标时，你可以移去一张蓄谋牌，然后该牌视为移去的牌结算且目标不变。",
 							fftianzhaogai: "天照",
-							fftianzhaogai_info: "结束阶段或当你受到伤害后，你可以重铸任意张牌，然后选择一项1.用重铸的牌蓄谋2.用牌堆顶重铸牌数张牌蓄谋3.用手牌交换蓄谋牌。",
+							fftianzhaogai_info: "结束阶段或当你受到伤害后，你可以重铸至多两张牌，然后选择一项1.用重铸的牌蓄谋2.用牌堆顶重铸牌数张牌蓄谋3.用手牌交换蓄谋牌。",
 							fffengshan:"封禅",
 							fffengshan_info:"主公技，锁定技，其他群势力角色的结束阶段，其对你蓄谋一张牌。",
 							ff_pangtonggai: "庞统",
@@ -817,7 +817,7 @@ export default function () {
 							ffduliegai_info: "出牌阶段，你可以横置并摸两张牌。然后你可以选择一张伤害牌，令一名其他角色对你使用之。",
 							ff_menghuogai: "孟获",
 							fffupangai: "复叛",
-							fffupangai_info: "每阶段限一次，当你的手牌数或体力值变化后，你可以执行一项，然后执行邻项：1.将手牌数调整至7；2.邻项数值-1；3.将体力值调整至7；4.将一种类型的所有牌当【南蛮入侵】使用且所有项数值-1。",
+							fffupangai_info: "每阶段限一次，当你的手牌数或体力值变化后，你可以执行一项，然后执行邻项：1.将手牌数调整至7；2.邻项数值-1；3.将体力值调整至7；4.将一个区域内的所有牌当【南蛮入侵】使用。",
 							ffyihangai: "夷汉",
 							ffyihangai_info: "锁定技，你的第已损失体力值/体力值个阶段视为摸牌/出牌阶段。",
 							ffsp_xuyougai: "许攸",
@@ -879,7 +879,7 @@ export default function () {
 							fflilungai:"离论",
 							fflilungai_info:"转换技，出牌阶段，你可以①弃置一张可以使用的牌，使你使用的下一张牌无次数和距离限制；②弃置一张不可使用的牌，使你使用的下一张牌伤害+1。",
 							ffjianjigai:"见机",
-							ffjianjigai_info:"锁定技，你成为牌的目标结算后，你随机获得两张不因使用而进入中央区的牌并重铸至多两张牌，你选择其中一者视为【杀】。",
+							ffjianjigai_info:"锁定技，你成为即时牌的目标结算后，你随机获得两张不因使用而进入中央区的牌并重铸至多两张牌，你选择其中一者视为【杀】。",
 							ff_xiexuangai:"谢玄",
 							ffjiebinggai:"皆兵",
 							ffjiebinggai_backup:"皆兵",
@@ -998,7 +998,7 @@ export default function () {
 							ffdanqigai_info: "你可以将一张牌当亮出弃牌堆中伤害牌的【五谷丰登】使用。",	
 							ff_mengchangjun: "孟尝君",
 							ffgoudao: "狗盗",
-							ffgoudao_info: "你可以将一张牌当弃牌堆顶的牌使用，然后重置你武将牌上的一个技能。",
+							ffgoudao_info: "你可以将一张牌当弃牌堆顶的牌使用，然后重置你武将牌上的一个非限定技。",
 							fffenquan: "焚券",
 							fffenquan_info: "出牌阶段限一次，你可以摸牌至体力上限并【火攻】，若造成伤害则重复此操作。",
 							ffsanku: "三窟",
@@ -1064,7 +1064,7 @@ export default function () {
 							ban:"谈兵",
 							ff_limu:"李牧",
 							ffkaoniu:"犒牛",
-							ffkaoniu_info:"连招技(受伤+受伤+受伤)，将首个非受伤项替换为任意类型，然后获得每项对应类型的各一张牌。(至多获得两张)",
+							ffkaoniu_info:"连招技(受伤+受伤+受伤)，将首个为受伤的项替换为任意类型，然后获得每项对应类型的各一张牌。(至多获得两张)",
 							ffzongmu:"纵牧",
 							ffzongmu_info:"出牌阶段，你可以重铸任意名角色区域内共计5张牌，其中的【杀】对你指定的一名角色使用，若不为你，此技能本回合失效。",
 							ff_wuqi:"吴起",
@@ -3870,9 +3870,9 @@ export default function () {
 								async content(event, trigger, player) {
 									var result = await player.chooseCard({
 										position: "he",
-										selectCard: [1, Infinity],
+										selectCard: [1, 2],
 										forced:true,
-										prompt: "天照：重铸任意张牌"
+										prompt: "天照：重铸至多两张牌"
 									}).forResult()
 									await player.recast(result.cards);
 									const choices = ['选项一', '选项二', '选项三'];
@@ -5765,60 +5765,59 @@ export default function () {
 											player.recover(player.countMark("fffupangai_mark") - player.hp)
 										}
 										player.removeMark("fffupangai_mark", 1)
-										if (player.countCards("he") > 0) {
-											const choices2 = ["基本牌", "锦囊牌", "装备牌"];
-											if (player.getCards("h", card => get.type(card) == "basic").length == 0) {
-												choices2.remove("基本牌");
+										if (player.countCards("hej") > 0) {
+											const choices2 = ["手牌区", "装备区", "判定区"];
+											if (player.getCards("h").length == 0) {
+												choices2.remove("手牌区");
 											};
-											if (player.getCards("h", card => get.type(card) == "trick" || get.type(card) == "delay").length == 0) {
-												choices2.remove("锦囊牌");
+											if (player.getCards("e").length == 0) {
+												choices2.remove("装备区");
 											};
-											if (player.getCards("he", card => get.type(card) == "equip").length == 0) {
-												choices2.remove("装备牌");
+											if (player.getCards("j").length == 0) {
+												choices2.remove("判定区");
 											};
 											var result2 = await player
 												.chooseControl()
 												.set("controls", choices2)
 												.forResult();
-											if (result2.control == "基本牌") {
-												const cards = player.getCards("h", card => get.type(card) == "basic")
+											if (result2.control == "手牌区") {
+												const cards = player.getCards("h")
 												player.chooseUseTarget(cards, { name: "nanman" }, true, false)
-											} else if (result2.control == "锦囊牌") {
-												const cards = player.getCards("h", card => get.type(card) == "trick" || get.type(card) == "delay")
+											} else if (result2.control == "装备区") {
+												const cards = player.getCards("e")
 												player.chooseUseTarget(cards, { name: "nanman" }, true, false)
-											} else if (result2.control == "装备牌") {
-												const cards = player.getCards("he", card => get.type(card) == "equip")
+											} else if (result2.control == "判定区") {
+												const cards = player.getCards("j")
 												player.chooseUseTarget(cards, { name: "nanman" }, true, false)
 											}
 										}
 									} else if (result.control == "选项四") {
-										if (player.countCards("he") > 0) {
-											const choices2 = ["基本牌", "锦囊牌", "装备牌"];
-											if (player.getCards("h", card => get.type(card) == "basic").length == 0) {
-												choices2.remove("基本牌");
+										if (player.countCards("hej") > 0) {
+											const choices2 = ["手牌区", "装备区", "判定区"];
+											if (player.getCards("h").length == 0) {
+												choices2.remove("手牌区");
 											};
-											if (player.getCards("h", card => get.type(card) == "trick" || get.type(card) == "delay").length == 0) {
-												choices2.remove("锦囊牌");
+											if (player.getCards("e").length == 0) {
+												choices2.remove("装备区");
 											};
-											if (player.getCards("he", card => get.type(card) == "equip").length == 0) {
-												choices2.remove("装备牌");
+											if (player.getCards("j").length == 0) {
+												choices2.remove("判定区");
 											};
 											var result2 = await player
 												.chooseControl()
 												.set("controls", choices2)
 												.forResult();
-											if (result2.control == "基本牌") {
-												const cards = player.getCards("h", card => get.type(card) == "basic")
+											if (result2.control == "手牌区") {
+												const cards = player.getCards("h")
 												player.chooseUseTarget(cards, { name: "nanman" }, true, false)
-											} else if (result2.control == "锦囊牌") {
-												const cards = player.getCards("h", card => get.type(card) == "trick" || get.type(card) == "delay")
+											} else if (result2.control == "装备区") {
+												const cards = player.getCards("e")
 												player.chooseUseTarget(cards, { name: "nanman" }, true, false)
-											} else if (result2.control == "装备牌") {
-												const cards = player.getCards("he", card => get.type(card) == "equip")
+											} else if (result2.control == "判定区") {
+												const cards = player.getCards("j")
 												player.chooseUseTarget(cards, { name: "nanman" }, true, false)
 											}
 										}
-										player.removeMark("fffupangai_mark", 1)
 										if (player.hp > player.countMark("fffupangai_mark")) {
 											player.loseHp(player.hp - player.countMark("fffupangai_mark"))
 										} else if (player.hp < player.countMark("fffupangai_mark")) {
@@ -7979,7 +7978,7 @@ export default function () {
 									global: "useCardAfter",
 								},
 								filter(event,player){
-									return event.targets.includes(player)
+									return event.targets.includes(player) && (get.type(event.card) == "basic" || get.type(event.card) == "trick")
 								},
 								audio: "clanjianji",
 								forced:true,
@@ -11903,7 +11902,7 @@ export default function () {
 										async content(event, trigger, player) {
 											const skills = player.getSkills(null, false, false).filter(skill => {
 												let info = get.info(skill);
-												if (!info || info.charlotte || get.skillInfoTranslation(skill, player).length == 0) {
+												if (!info || info.charlotte || get.skillInfoTranslation(skill, player).length == 0 || info.limited) {
 													return false;
 												}
 												return true;
