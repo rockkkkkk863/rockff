@@ -1075,9 +1075,9 @@ export default function () {
 							ffgechu_info:"锁定技，你失去牌后，所有角色明置全部同名牌。场上明置牌数等于1/3/5时，你选择项数次：1.弃置一名角色一张牌；2.摸一张牌；3.与一名手牌数不大于你的角色交换手牌。",
 							ff_pangjuan:"庞涓",
 							ffshuming:"竖名",
-							ffshuming_info:"每回合限一次，你可以使用或打出手牌数唯一最多角色的手牌，你可以透支之后回合的使用次数以再次发动此技能。",
+							ffshuming_info:"每回合限X次，你可以使用或打出手牌数唯一最多角色的手牌。(X初始为1)",
 							ffwangshu:"亡树",
-							ffwangshu_info:"锁定技，你濒死时，弃置所有牌且【竖名】视为未发动过，然后你可以使用任意张牌。",
+							ffwangshu_info:"每回合限一次，你使用牌后，你可以重新分配你的体力值、手牌数、X的值。",
 						},				
 						skill: {
 							//李儒
@@ -5026,9 +5026,10 @@ export default function () {
 								subSkill: {
 									"mark": {
 										trigger: {
-											global: "roundStart"
+											player: "phaseUseBegin",
 										},
 										forced: true,
+										popup:false,
 										async content(event, trigger, player) {
 											player.setMark("ffjieshugai_mark", 5)
 										},
@@ -13876,17 +13877,20 @@ export default function () {
 								audio: "ext:重塑系列削弱版/audio:2",
 								mark: true,
 								intro: {
-									name: "技能失效回合数",
+									name: "每回合限X次",
 									content: function (storage, player) {
 										return
 									},
 								},
 								marktext: "竖",	
-								group:"ffshuming_ban",
+								group:"ffshuming_start",
+								usable(skill, player) {
+            						return player.countMark("ffshuming");
+        						},
 								enable: ["chooseToUse", "chooseToRespond"],
 								hiddenCard(player, name) {
 									const max = game.findPlayer(current => current.isMaxHandcard(true))
-									if(!max || player.countMark("ffshuming") > 0 || max == player){return false}
+									if(!max || max == player){return false}
 									var cards = max.getCards("h")
 									return cards.some(card => card.name == name)
 								},
@@ -13895,7 +13899,7 @@ export default function () {
 										return false;
 									}
 									const max = game.findPlayer(current => current.isMaxHandcard(true))
-									if(!max || player.countMark("ffshuming") > 0 || max == player){return false}
+									if(!max || max == player){return false}
 									var cards = max.getCards("h")
 									return cards.some(card => event.filterCard(card, player, event));
 								},
@@ -13941,42 +13945,85 @@ export default function () {
 									},
 								},
 								subSkill:{
-									ban:{
+									start:{
 										trigger:{
-											global:"phaseEnd",
+											global: "gameStart"
 										},
 										forced:true,
 										popup:false,
 										async content(event, trigger, player) {
-											if(player.countMark("ffshuming") == 0){
-												const num = player.getHistory("useSkill",(evt) => {
-													return evt.skill == "ffshuming_backup"
-												}).length;
-												player.setMark("ffshuming",num)
-											}
-											player.removeMark("ffshuming",1)
+											player.setMark("ffshuming",1)
 										}
 									}
 								}
 							},
 							ffwangshu:{
-								forced:true,
-								locked:true,
+								usable:1,
 								audio: "ext:重塑系列削弱版/audio:2",
 								trigger:{
-									player:"dying",
+									player:"useCardAfter",
 								},
 								async content(event, trigger, player) {
-									player.setMark("ffshuming",0)
-									await player.discard(player.getCards("h"))
-									while(true){
-										var result = await player.chooseToUse({
-											selectCard: 1,
-											prompt: "使用一张手牌",
-											addCount: false,
-										}).forResult();
-										if(!result.bool){break}
-									}
+									// 左侧三项
+									var leftNodes = [
+										["cards", "手牌数"],
+										["hp", "体力值"],
+										["x1", "x的值"]
+									];
+									var rightNodes = leftNodes.map(i => [i[0] + "x", i[1]])
+									const pairs = [];
+
+									while (pairs.length < 3) {
+										const result = await player
+											.chooseButton([
+												`请选择配对(下方为变更后的值)`,
+												[leftNodes, "tdnodes"],// 左侧
+												[rightNodes, "tdnodes"], // 右侧（加 x）
+											], 2, !pairs.length)
+											.set("pairs", pairs)
+											.set("forced",true)
+											.set("filterButton", button => {
+												if (!ui.selected?.buttons?.length) {
+													// 第一个点击：只能选左侧
+													return button.link.slice(-1) !== "x";
+												}
+												// 第二个点击：只能选右侧，且不能和已选的左侧对应同一项
+												return button.link.slice(-1) == "x"
+											})
+											.forResult();
+										if (result?.bool && result.links?.length) {
+											let { links } = result;
+											links[1] = links[1].slice(0, -1);  // 右侧去掉 x
+											const left = links[0];
+											const right = links[1];
+											pairs.push({ left, right });
+											// 从待选列表中剔除已配对项
+											leftNodes = leftNodes.filter(i => i[0] !== left);
+											rightNodes = rightNodes.filter(i => i[0] !== right + "x");
+										}
+									};
+									console.log(pairs)
+									const arr = pairs.map(p => [p.left, p.right]);
+									var h = player.countCards("h")
+									var hp = player.hp
+									var x = player.countMark("ffshuming")
+									for(const a of arr){
+										if(a[0] == a[1]){continue}
+										if(a.includes("cards") && a.includes("hp")){
+											if(a[0] == "cards" && h > hp){await player.chooseToDiscard("h",h-hp,true)}
+											if(a[0] == "cards" && h < hp){await player.drawTo(hp)}
+											if(a[0] == "hp" && h > hp){await player.recover(h-hp)}
+											if(a[0] == "hp" && h < hp){await player.loseHp(hp-h)}
+										}else if(a.includes("cards") && a.includes("x1")){
+											if(a[0] == "cards" && h > x){await player.chooseToDiscard("h",h-x,true)}
+											if(a[0] == "cards" && h < x){await player.drawTo(x)}
+											if(a[0] == "x1"){player.setMark("ffshuming",h)}											
+										}else if(a.includes("hp") && a.includes("x1")){
+											if(a[0] == "hp" && x > hp){await player.recover(x-hp)}
+											if(a[0] == "hp" && x < hp){await player.loseHp(hp-x)}
+											if(a[0] == "x1"){player.setMark("ffshuming",hp)}												
+										}
+									}						
 								},
 							},																		
 						},
