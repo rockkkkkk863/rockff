@@ -4,8 +4,8 @@ const crypto = require('crypto');
 
 const EXT_DIR = './';          // 脚本放在扩展根目录运行
 const OUTPUT = 'manifest.json';
-const VERSION = 'v3.0.2';      // 版本号，每次更新请修改
-const UPDATE_NOTE = 'v3.0.2新增武将吴起、庞涓，削弱卑弥呼、王广、孟尝君，回调孟获，削弱并降级若干武将'; // 更新说明
+const VERSION = 'v3.0.3';      // 版本号，每次更新请修改
+const UPDATE_NOTE = 'v3.0.3新增武将吴起、庞涓、张仲景，削弱卑弥呼、王广、孟尝君，回调孟获，削弱并降级若干武将'; // 更新说明
 
 // 递归获取所有文件相对路径
 function walkDir(dir, baseDir, fileList = []) {

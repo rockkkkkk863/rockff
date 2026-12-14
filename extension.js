@@ -621,7 +621,14 @@ export default function () {
 								hp: 4,
 								skills: ['ffshuming', "ffwangshu"],
 								img: "extension/重塑系列削弱版/pic/ff_pangjuan.jpg",
-							},																																																																																																																																						
+							},
+							ff_zhangzhongjing:{
+								sex: 'male',
+								group: 'qun',
+								hp: 3,
+								skills: ['ffshanghan', "ffjiaoer"],
+								img: "extension/重塑系列削弱版/pic/ff_zhangzhongjing.jpg",								
+							}																																																																																																																																						
 						},																	
 						translate: {
 							csxl2: "重塑系列削弱版",
@@ -1079,6 +1086,11 @@ export default function () {
 							ffshuming_info:"每回合限X次，你可以使用或打出手牌数唯一最多角色的手牌。(X初始为1)",
 							ffwangshu:"亡树",
 							ffwangshu_info:"每回合限一次，你使用牌后，你可以重新分配你的体力值、手牌数、X的值。",
+							ff_zhangzhongjing:"张仲景",
+							ffshanghan:"伤寒",
+							ffshanghan_info:"转换技，转换时可自选方向，一名角色受伤或空巢后，你可以令其：①回复1点体力②摸1张牌③将手牌数调整至X④弃1张牌。若X=4，重复一次且X清零。(X为执行过的项数)",
+							ffjiaoer:"娇耳",
+							ffjiaoer_info:"出牌阶段限X+1次，你可以分配至多X+1张牌至其他角色，因此获得牌的角色亦可如此做。",
 						},				
 						skill: {
 							//李儒
@@ -5526,7 +5538,7 @@ export default function () {
 									for(const skill of skills){
 										player.refreshSkill(skill)
 									}
-									if(player.countMark("ffliuju") == 1){
+									if(player.countMark("ffliuju") == 1 && player.storage.ffchenghegai){
 										player.changeZhuanhuanji("ffchenghegai");
 									}
 									if(count > 1){
@@ -14090,6 +14102,149 @@ export default function () {
 										}
 									}						
 								},
+							},
+							ffshanghan:{
+								trigger:{
+									global: ["damageEnd","loseAfter","equipAfter","addJudgeAfter","gainAfter","loseAsyncAfter","addToExpansionAfter"],
+								},
+								audio:"binglun",
+								filter(event, player, name) {
+									if (name === "damageEnd") {
+										return true;
+									} else {
+										if (event.player.hasCards("h")) {
+											return false;
+										}
+										const evt = event.getl(event.player);
+										return evt && evt.hs && evt.hs.length >= 0;
+									}
+								},
+								mark: true,
+								intro: {
+									name: "转换技状态",
+									content: function (storage, player) {
+                                        const map = { 0: "①回复一点体力", 1: "②摸一张牌", 2: "③手牌数调整至X", 3: "④弃一张牌"};
+                                        const x = map[player.countMark("ffshanghan")];
+										return x
+									},
+								},
+								marktext: "寒",	
+								async content(event, trigger, player) {
+									const num = player.countMark("ffshanghan") + 1
+									const target = trigger.player
+									const choices = ['逆向转换', '正向转换'];
+									var result = await player
+										.chooseControl()
+										.set('controls', choices)
+										.forResult();
+									if (result.control == "逆向转换") {
+										if(num > 1){player.removeMark("ffshanghan", 1)}
+										else{player.setMark("ffshanghan", 3)}
+									} else if (result.control == "正向转换") {
+										if(num < 4){player.addMark("ffshanghan", 1)}
+										else{player.setMark("ffshanghan", 0)}
+									}
+									if (num == 1) {
+										player.markAuto("ffjiaoer", 1)
+										await target.recover()
+									} else if (num == 2) {
+										player.markAuto("ffjiaoer", 2)
+										await target.draw()
+									} else if (num == 3) {
+										player.markAuto("ffjiaoer", 3)
+										const arr = [...new Set(player.getStorage("ffjiaoer"))]
+										if (target.countCards("h") > arr.length) {
+											target.chooseToDiscard("h", target.countCards("h") - arr.length, true)
+										} else {
+											target.drawTo(arr.length)
+										}
+									} else if (num == 4) {
+										player.markAuto("ffjiaoer", 4)
+										target.chooseToDiscard("h", 1, true)
+									}
+									const arr2 = [...new Set(player.getStorage("ffjiaoer"))]
+									if(arr2.length > 3){
+										player.setStorage("ffjiaoer",null)
+										const evt = event.getParent();
+										evt.goto(0);
+									}
+								},
+							},
+							ffjiaoer:{
+								enable: "phaseUse",
+								audio:"xinliaoyi",
+								mark: true,
+								intro: {
+									name: "X的值",
+									content: function (storage, player) {
+										const arr = [...new Set(player.getStorage("ffjiaoer"))]
+										return `X的值为${arr.length}`
+									},
+								},
+								marktext: "耳",	
+								filter(event,player){
+									const arr = [...new Set(player.getStorage("ffjiaoer"))]
+									return player.countCards("he") > 0
+								},
+								usable(skill, player) {
+									const arr = [...new Set(player.getStorage("ffjiaoer"))]
+            						return arr.length + 1
+        						},
+								filterCard: true,
+								selectCard() {
+									const arr = [...new Set(get.player().getStorage("ffjiaoer"))]
+									return [1,arr.length + 1]
+								},
+								position: "he",					
+								discard: false,
+								lose: false,
+								async content(event, trigger, player) {
+									const arr = [...new Set(player.getStorage("ffjiaoer"))]
+									while (player.getCards("he").filter(item => event.cards.includes(item)).length > 0) {
+										var result = await player.chooseCardTarget()
+											.set("x",event.cards)
+											.set("position", "he")
+											.set("selectCard", [1, Infinity])
+											.set("filterCard", function (card, player, target) {
+												return get.event().x.includes(card)
+											})
+											.set("filterTarget", function (card, player, target) {
+												return target != player
+											})
+											.set("selectTarget", 1)
+											.set("forced", true)
+											.set("prompt", "分配这些牌至其他角色")
+											.forResult()
+										await player.give(result.cards, result.targets[0]);
+										player.markAuto("ffjiaoer_tar",result.targets[0])
+									}
+									const targets = [...new Set(player.getStorage("ffjiaoer_tar"))]
+									for(const target of targets){
+										var result2 = await target.chooseCard()
+											.set("position", "he")
+											.set("selectCard", [1,arr.length + 1])
+											.forResult();
+										if(result2.bool){
+											while (target.getCards("he").filter(item => result2.cards.includes(item)).length > 0) {
+												var result3 = await target.chooseCardTarget()
+													.set("x", result2.cards)
+													.set("position", "he")
+													.set("selectCard", [1, Infinity])
+													.set("filterCard", function (card, player, target) {
+														return get.event().x.includes(card)
+													})
+													.set("filterTarget", function (card, player, target) {
+														return target != player
+													})
+													.set("selectTarget", 1)
+													.set("forced", true)
+													.set("prompt", "分配这些牌至其他角色")
+													.forResult()
+												await target.give(result3.cards, result3.targets[0]);
+											}											
+										}												
+									}								
+								},
 							},																		
 						},
 					};					
@@ -14174,6 +14329,7 @@ export default function () {
 						"ff_limu",
 						"ff_wuqi",
 						"ff_pangjuan",
+						"ff_zhangzhongjing",
 					]
 				},
 				{
