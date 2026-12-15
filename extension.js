@@ -7455,10 +7455,11 @@ export default function () {
 									player.changeZhuanhuanji("ffhuaijugai")
 									if (player.storage.ffhuaijugai) {
 										var result = await player.chooseCardTarget()
+											.set("x",trigger.targets)
 											.set("position", "he")
 											.set("selectCard", [1, 3])
 											.set("filterTarget", function (card, player, target) {
-												return trigger.targets.includes(target) && target != player
+												return get.event().x.includes(target) && target != player
 											})
 											.set("selectTarget", 1)
 											.set("forced", true)
@@ -13114,7 +13115,7 @@ export default function () {
 											var tar = game.filterPlayer(function (target) {
 												return target.hasSkill('fffujin');
 											});													
-											return _status.currentPhase != tar[0];
+											return _status.currentPhase != tar[0] && tar[0].isAlive();
 										},
 										forceaudio: true, 
 										audio: "ext:重塑系列削弱版/audio:2",
@@ -13131,10 +13132,9 @@ export default function () {
 												.forResult();
 											if (result.control == "交换") {
 												await player.swapHandcards(tar[0])
-												if(player.countCards("h") <= tar[0].countCards("h")){
+												if(player.countCards("h") < tar[0].countCards("h")){
 													await player.draw(2)
-												}
-												if(tar[0].countCards("h") <= player.countCards("h")){
+												}else if(tar[0].countCards("h") < player.countCards("h")){
 													tar[0].logSkill("fffujin", tar[0], null, null);
 													await tar[0].draw(2)
 												}												
@@ -13210,105 +13210,104 @@ export default function () {
 								},						
 							},*/
 							fflaoyi:{
-								enable: "chooseToUse",
-								audio: "ext:重塑系列削弱版/audio:2",
-								group:"fflaoyi_lose",
-								usable(skill, player) {
-            						return game.roundNumber;
-        						},
-								filter: function (event, player) {
-									var list = event.fflaoyi;
-									if (!list) {
-										var cards = player.getStorage("fflaoyi");
-										list = get.inpileVCardList(function (info) {
-											return ["basic", "trick"].includes(get.type2(info[2])) && cards.includes(info[2]);
-										});
-									}
-									return list.some(function (info) {
-										try {
-											return event.filterCard({ name: info[2], nature: info[3], isCard: false }, player, event);
-										} catch (e) {
-											return true;
-										}
-									});
-								},
-								onChooseToUse(event) {
-									if (!event.fflaoyi) {
-										const player = get.player()
-										var list = get.inpileVCardList(info => {
-											return ["basic","trick"].includes(get.type2(info[2])) && player.getStorage("fflaoyi").includes(info[2])
-										})
-										event.set("fflaoyi", list);
-									}
-								},
-								chooseButton: {
-									dialog: function (event, player) {
-										var list = event.fflaoyi;
-										if (!list) {
-											var cards = player.getStorage("fflaoyi");
-											list = get.inpileVCardList(function (info) {
-												return ["basic", "trick"].includes(get.type2(info[2])) && cards.includes(info[2]);
-											});
-										}
-										return ui.create.dialog(`老矣`, [list, "vcard"])
-									},
-									filter: function (button, player) {
-										try {
-											var evt = _status.event.getParent();
-											return evt.filterCard({ name: button.link[2] }, player, evt);
-										} catch (e) {
-											return true;
-										}
-									},
+                                enable: "chooseToUse",
+                                audio: "ext:重塑系列削弱版/audio:2",
+                                group:"fflaoyi_lose",
+                                usable(skill, player) {
+                                    return game.roundNumber;
+                                },
+                                filter: function (event, player) {
+                                    var list = event.fflaoyi;
+                                    if (!list) {
+                                        var cards = player.getStorage("fflaoyi");
+                                        list = get.inpileVCardList(function (info) {
+                                            return ["basic", "trick"].includes(get.type(info[2])) && cards.includes(info[2]);
+                                        });
+                                    }
+                                    return list.some(function (info) {
+                                        try {
+                                            return event.filterCard({ name: info[2], nature: info[3], isCard: false }, player, event);
+                                        } catch (e) {
+                                            return true;
+                                        }
+                                    });
+                                },
+                                onChooseToUse(event) {
+                                    if (!game.online && !event.fflaoyi) {
+                                        const player = event.player;
+                                        var list = get.inpileVCardList(info => {
+                                            return ["basic","trick"].includes(get.type(info[2])) && player.getStorage("fflaoyi").includes(info[2])
+                                        })
+                                        event.set("fflaoyi", list);
+                                    }
+                                },
+                                chooseButton: {
+                                    dialog: function (event, player) {
+                                        var list = event.fflaoyi;
+                                        if (!list) {
+                                            var cards = player.getStorage("fflaoyi");
+                                            list = get.inpileVCardList(function (info) {
+                                                return ["basic", "trick"].includes(get.type(info[2])) && cards.includes(info[2]);
+                                            });
+                                        }
+                                        return ui.create.dialog(`老矣`, [list, "vcard"])
+                                    },
+                                    filter: function (button, player) {
+                                        try {
+                                            var evt = _status.event.getParent();
+                                            return evt.filterCard({ name: button.link[2] }, player, evt);
+                                        } catch (e) {
+                                            return true;
+                                        }
+                                    },
 									backup: function (links, player) {
-										return {
-											async precontent(event, trigger, player) {
-												var name;
-												if (event.result && event.result.links && event.result.links.length) {
-													name = event.result.links[0][2];
-												} else if (event.result && event.result.skill) {
-													var backup = lib.skill[event.result.skill + "_backup"];
-													if (backup && backup.viewAs) name = backup.viewAs.name;
-												}
-												if (!name) return;
-												var cards = player.getStorage("fflaoyi").filter(function(item) {
-													return item !== name
-												});
-												player.setStorage("fflaoyi",cards);											
-											},											
-											audio: "fflaoyi",
-											filterCard: () => false,
-											position:"h",
-											selectCard: -1,
-											popname: true,
-											viewAs: { name: links[0][2], nature: links[0][3], isCard: false, },
-										}
-									},
-								},
-								hiddenCard: function (player, name) {
-									if (!lib.inpile.includes(name)) return false;
-									var type = get.type2(name);
-									return ["basic","trick"].includes(type);
-								},
-								subSkill:{
-									lose:{
-										trigger:{
-											player:"loseAfter",
-										},
-										forced:true,
-										popup:false,
-										filter(event,player){
-											return event.cards.length > 0
-										},
-										async content(event, trigger, player) {
-											for(const card of trigger.cards){
-												player.markAuto("fflaoyi",get.name(card))
-											}
-										},
-										"_priority": 1,										
-									},
-								},																	
-							},
+                                        return {
+                                            async precontent(event, trigger, player) {
+                                                var name;
+                                                if (event.result && event.result.skill) {
+                                                    var info = lib.skill[event.result.skill];
+                                                    if (!info || !info.viewAs) info = lib.skill[event.result.skill + "_backup"];
+                                                    if (info && info.viewAs) name = info.viewAs.name;
+                                                }
+                                                if (!name) return;
+                                                var cards = player.getStorage("fflaoyi").filter(function(item) {
+                                                    return item !== name
+                                                });
+                                                player.setStorage("fflaoyi",cards);                                            
+                                            },                                            
+                                            audio: "fflaoyi",
+                                            filterCard: () => false,
+                                            position:"h",
+                                            selectCard: -1,
+                                            popname: true,
+                                            viewAs: { name: links[0][2], nature: links[0][3], isCard: false, },
+                                        }
+                                    },
+                                },
+                                hiddenCard: function (player, name) {
+                                    if (!lib.inpile.includes(name)) return false;
+                                    var type = get.type(name);
+                                    return ["basic","trick"].includes(type);
+                                },
+                                subSkill:{
+                                    lose:{
+                                        trigger:{
+                                            player:"loseAfter",
+                                        },
+                                        forced:true,
+                                        popup:false,
+                                        filter(event,player){
+                                            return event.cards.length > 0
+                                        },
+                                        async content(event, trigger, player) {
+                                            for(const card of trigger.cards){
+                                                player.markAuto("fflaoyi",get.name(card))
+                                            }
+                                        },
+                                        "_priority": 1,                                        
+                                    },
+                                },                                                                    
+                            },
 							fftanbing: {
                                 enable: ["chooseToUse"],
                                 audio: "ext:重塑系列削弱版/audio:2",
@@ -14110,7 +14109,7 @@ export default function () {
 								audio:"binglun",
 								filter(event, player, name) {
 									if (name === "damageEnd") {
-										return true;
+										return event.player.isAlive();
 									} else {
 										if (event.player.hasCards("h")) {
 											return false;
@@ -14160,7 +14159,9 @@ export default function () {
 										}
 									} else if (num == 4) {
 										player.markAuto("ffjiaoer", 4)
-										target.chooseToDiscard("h", 1, true)
+										if(target.countCards("he") > 0){
+											target.chooseToDiscard("he", 1, true)
+										}
 									}
 									const arr2 = [...new Set(player.getStorage("ffjiaoer"))]
 									if(arr2.length > 3){
